@@ -1,5 +1,17 @@
 # Roadmap
 
+## Inbox - ideas from Farzad
+
+_Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Department
+`ProjectDocs/SESSION-RULES.md`). Move each item into Next / Later when you take it on._
+
+- **2026-12-10: Turn the selected speaker off from the app.** Today the app can only stop or
+  pause what is playing (radio or anything else); there is no way to switch the speaker itself
+  off (standby). Farzad wants: (1) find out whether it is possible and feasible on SoundTouch
+  (e.g. a power/standby command through the speaker's local API), (2) test it on a real
+  speaker, (3) if it works, add a power-off (and ideally power-on) control for the selected
+  speaker. Report back to Farzad if it turns out not to be possible.
+
 ## Next
 
 - **Try 1.5 on a real speaker** (a spare or second-hand one, not the home SoundTouch 20,
