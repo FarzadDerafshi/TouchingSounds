@@ -11,6 +11,11 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
   (e.g. a power/standby command through the speaker's local API), (2) test it on a real
   speaker, (3) if it works, add a power-off (and ideally power-on) control for the selected
   speaker. Report back to Farzad if it turns out not to be possible.
+- **2026-12-11: Listen to the radio stations on the phone or tablet itself.** Today the app is
+  a remote control for the speakers. Farzad would also like to play the same radio stations
+  (the ones saved in the app) directly on his own phone or tablet, without a speaker, if
+  possible. To check: whether the saved stations' stream URLs can be played in the app, and how
+  well (stream formats, playing in the background / with the screen locked, Android and iPhone).
 
 ## Next
 
