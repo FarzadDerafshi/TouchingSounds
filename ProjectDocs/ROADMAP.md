@@ -16,6 +16,14 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
   (the ones saved in the app) directly on his own phone or tablet, without a speaker, if
   possible. To check: whether the saved stations' stream URLs can be played in the app, and how
   well (stream formats, playing in the background / with the screen locked, Android and iPhone).
+- **2026-12-12: Start the radio automatically when Farzad arrives home or at the office.**
+  When he comes into the house or the office, the speaker that is available there turns on and
+  plays a default radio station, or the station that was playing last. Idea: use Home Assistant
+  for the "arrived" part (it already runs on the office server and knows home/away from the
+  family's phones; it is LAN/VPN only). To discuss with Farzad before building: whether it's
+  feasible and how (e.g. a Home Assistant automation calling the app's API or the SoundTouch
+  speaker directly; how the office is detected; default station vs. last played; quiet hours;
+  not starting when someone is already home).
 
 ## Next
 
