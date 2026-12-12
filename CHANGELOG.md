@@ -4,7 +4,29 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.9.0] — 2026-12-13  **Every saved station plays on the phone**
+
+### Added
+- `http://` stations (Radyo Voyage, Peaceful Piano, Jazz Radio, NPO Radio 1, …) now play on
+  *This phone* away from home too, and HLS stations (Power FM, Number One FM) on Android.
+  The server re-streams them as MP3 through `GET /api/listen?url=` — the speaker relay's
+  ffmpeg pipeline, but reachable through Cloudflare, so only saved stations (favorites,
+  recent, presets) are served. https stations still play straight from the station.
+- A new `http://` station from search is saved to Recent before it starts, so the server
+  will serve it. If the phone then wants a tap first, the app says "Tap play to start".
+
+### Fixed
+- The lock screen kept the station name and never showed the song: the app stopped
+  checking while the screen was locked. While the phone plays it now checks every 15 s
+  with the screen locked (seen by the user on 1.8.0).
+
+---
+
 ## [1.8.0] — 2026-12-12  **Listen on the phone itself**
+
+Live 2026-12-13, tested by the user on an iPhone: https stations play, also with the screen
+locked (phone volume buttons, station picture on the lock screen, pause/play there); the
+http station message; switching back to the speaker stops the phone.
 
 ### Added
 - **This phone** in the speaker menu (This tablet / This computer on those). Picked, the app

@@ -1151,13 +1151,21 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     };
   }
 
+  // Through the server (/api/listen, as MP3) when the phone can't play the
+  // stream itself: an http:// station on an https page, or HLS where the
+  // browser has none (Android). Everything else plays straight from the station.
+  function phoneNeedsServer(url) {
+    const hls = /\.m3u8(\?|$)/i.test(url);
+    return (location.protocol === 'https:' && url.startsWith('http:')) ||
+           (hls && !phoneAudio.canPlayType('application/vnd.apple.mpegurl'));
+  }
+  // The server only re-streams saved stations (favorites, recent, presets).
+  const isSaved = url => [...favorites, ...recentList, ...presets].some(x => x.url === url);
+
   function phonePlay(st) {
-    if (location.protocol === 'https:' && st.url.startsWith('http:')) {
-      toast("This station can't play on the phone yet (it isn't https). Coming in the next update.", true);
-      return false;
-    }
     phoneSt = st;
-    phoneAudio.src = st.url;          // live radio: always (re)connect, never resume an old buffer
+    // Live radio: always (re)connect, never resume an old buffer.
+    phoneAudio.src = phoneNeedsServer(st.url) ? '/api/listen?url=' + encodeURIComponent(st.url) : st.url;
     phoneAudio.play().catch(phoneFailed);
     setMediaSession(null);
     return true;
@@ -1174,6 +1182,9 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   function phoneFailed(e) {
     if (e && e.name === 'AbortError') return;     // replaced by another station
     if (!phoneSt) return;
+    if (e && e.name === 'NotAllowedError') {       // the phone wants a tap first
+      stopTuning(); toast('Tap play to start'); refresh(); return;
+    }
     toast(`${phoneSt.name} won't play on ${PHONE_NAME.toLowerCase()}`, true);
     stopTuning();
     phoneStop();
@@ -1275,10 +1286,14 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   // ── Stations ────────────────────────────────────────────────────────────────
   async function playStation(st) {
     if (phoneMode()) {
-      if (!phonePlay(st)) { stopTuning(); return; }
       startTuning(st);
       current = st;
-      call('POST', '/api/history', st, true).then(loadHistory);
+      const saved = call('POST', '/api/history', st, true);
+      // A new station from search must be saved before the server re-streams it.
+      // Otherwise play at once: phones only allow it straight after the tap.
+      if (phoneNeedsServer(st.url) && !isSaved(st.url)) await saved;
+      phonePlay(st);
+      saved.then(loadHistory);
       setTimeout(refresh, 300);
       return;
     }
@@ -2885,6 +2900,8 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   document.addEventListener('visibilitychange', () => {
     clearInterval(poll);
     if (!document.hidden) { refresh(); poll = setInterval(refresh, 3000); }
+    // Screen locked while the phone plays: keep the lock screen's song current.
+    else if (phoneMode() && phoneSt && !phoneAudio.paused) poll = setInterval(refresh, 15000);
   });
   window.addEventListener('resize', updateSegIndicator);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

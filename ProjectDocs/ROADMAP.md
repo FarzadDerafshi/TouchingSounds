@@ -16,10 +16,6 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
 
 ## Next
 
-- **This phone, step 2:** a server relay so `http://` stations (Radyo Voyage, Peaceful Piano
-  http, Jazz Radio, NPO Radio 1, one Detskoe) and HLS on Android play on the phone away from
-  home. Like `/relay`, but reachable through Cloudflare, so only for saved stations; check
-  Cloudflare's limits on long audio streams. After the user has tested step 1 (1.8.0).
 - **Remote deploys from the dev PC.** Releases can be started from Telegram `/release`
   since 2026-10-20, but a Claude Code session still can't start one or read the server's
   logs. OpenSSH Server on the Office Server (key login only) would allow that.
@@ -71,7 +67,9 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
 
 ## Done
 
-- 1.8.0 (2026-12-12): *This phone* in the speaker menu: the app plays the radio itself, with lock-screen
+- 1.9.0 (2026-12-13): *This phone* step 2: http and HLS stations through `/api/listen`; song on the
+  lock screen.
+- 1.8.0 (2026-12-12, live, tested on iPhone): *This phone* in the speaker menu: the app plays the radio itself, with lock-screen
   controls (https stations; step 1 of the 2026-12-11 inbox idea).
 - 1.7.1 (2026-12-12): clearer standby screen; Play turns the speaker on, Stop hidden in standby.
 - 1.7.0 (2026-12-12, live `59fb373`): power button in the player: switch the speaker to standby, or on

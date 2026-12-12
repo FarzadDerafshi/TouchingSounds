@@ -722,7 +722,25 @@ async def relay(url: str, request: Request):
         raise HTTPException(400, detail="url must be http(s)")
     if request.method == "HEAD":
         return Response(headers=_RELAY_HEADERS)
+    return await _mp3_stream(url, "relay")
 
+
+@api.api_route("/api/listen", methods=["GET", "HEAD"])
+async def listen(url: str, request: Request):
+    """
+    The same MP3 re-stream for "This phone" (1.8): an https page may not play
+    an http:// station, and Android has no HLS.  Unlike /relay this is
+    reachable through Cloudflare, so only saved stations are served.
+    """
+    if url not in library.known_urls():
+        raise HTTPException(404, detail="Not a saved station")
+    if request.method == "HEAD":
+        return Response(headers=_RELAY_HEADERS)
+    return await _mp3_stream(url, "listen")
+
+
+async def _mp3_stream(url: str, who: str) -> StreamingResponse:
+    """One ffmpeg per listener, killed when the listener disconnects."""
     proc = await asyncio.create_subprocess_exec(
         "ffmpeg", "-nostdin", "-loglevel", "error",
         "-protocol_whitelist", "http,https,tcp,tls,crypto",
@@ -732,18 +750,18 @@ async def relay(url: str, request: Request):
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.DEVNULL,
     )
-    log.info("relay: start pid=%s %s", proc.pid, url)
+    log.info("%s: start pid=%s %s", who, proc.pid, url)
 
     async def pump():
         try:
             while chunk := await proc.stdout.read(16384):
                 yield chunk
         finally:
-            # Runs inside a cancelled scope when the speaker disconnects, so
+            # Runs inside a cancelled scope when the listener disconnects, so
             # kill synchronously and don't await anything before the log line.
             if proc.returncode is None:
                 proc.kill()
-            log.info("relay: stop pid=%s", proc.pid)
+            log.info("%s: stop pid=%s", who, proc.pid)
 
     return StreamingResponse(pump(), headers=_RELAY_HEADERS)
 
