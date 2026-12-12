@@ -4,6 +4,28 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.8.0] — 2026-12-12  **Listen on the phone itself**
+
+### Added
+- **This phone** in the speaker menu (This tablet / This computer on those). Picked, the app
+  plays the radio itself instead of a speaker: presets (the primary speaker's), favorites,
+  recent and search all play on the phone, with play/pause/stop, the song and its cover.
+- Lock-screen and Control Center controls while the phone plays (Media Session): station,
+  song, cover, play/pause.
+- `POST /api/history` (adds a station to Recent without playing it on a speaker) and
+  `GET /api/song?url=&name=` (the song on a saved station; other addresses are refused,
+  since the app is reachable from the internet).
+
+### Limits (step 1)
+- Only `https://` stations play on the phone when the app is opened over https (away from
+  home); `http://` ones say so. A server relay for those and for HLS on Android is step 2.
+- On iPhone the volume is the phone's own buttons (web pages can't set it); the slider is
+  replaced by a hint there.
+- Power, sleep timer, alarms, sources and *Save to preset* are hidden for the phone, and
+  empty preset slots can't be filled from it. Switching back to a speaker stops the phone.
+
+---
+
 ## [1.7.1] — 2026-12-12  **Clearer standby screen**
 
 ### Changed

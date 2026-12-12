@@ -463,6 +463,13 @@ dialog.cover-view::backdrop { background: #000; }
 
 /* ── Volume ── */
 .vol-row { display: flex; align-items: center; gap: 12px; }
+.vol-hint { display: none; flex: 1; font-size: 13px; color: var(--text-dim); }
+body.phone-mode.no-vol #vol-slider, body.phone-mode.no-vol #vol-num { display: none; }
+body.phone-mode.no-vol .vol-hint { display: block; }
+/* This phone (1.8): it plays here, so the speaker-only controls go */
+body.phone-mode #btn-power, body.phone-mode .btn-sleep, body.phone-mode .btn-alarm,
+body.phone-mode #now-preset, body.phone-mode #source-card { display: none !important; }
+body.phone-mode #presets-grid .btn-preset.unset { opacity: .45; pointer-events: none; }
 .btn-mute {
   background: var(--surface-2); color: var(--text-dim); border: 1px solid var(--border);
   width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
@@ -626,6 +633,7 @@ dialog.sheet::backdrop { background: oklch(0% 0 0 / .55); backdrop-filter: blur(
 .device-menu .dm-sep { height: 1px; background: var(--border); margin: 6px 4px; }
 .device-opt.dm-add { color: var(--accent-hi); font-weight: 600; font-size: 14px; }
 .device-opt.dm-add svg { width: 18px; height: 18px; }
+.device-opt .do-phone { width: 16px; height: 16px; flex-shrink: 0; color: var(--text-dim); margin: 0 -3px; }
 dialog.wizard {
   position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
   margin: 0; padding: 0; border: none; color: var(--text); overflow: hidden;
@@ -851,6 +859,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
         <input type="range" id="vol-slider" min="0" max="100" value="20" aria-label="Volume"
                oninput="onVolInput(this.value)" onchange="setVol(this.value)">
         <span class="vol-num" id="vol-num">20</span>
+        <span class="vol-hint">Use the phone's volume buttons</span>
       </div>
     </div>
 
@@ -998,7 +1007,8 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   let current = null;         // station object for what's playing, when we know it
   let presets = [];
   let devices = [];
-  let deviceId = '';          // host of the selected speaker (X-TS-Device)
+  let deviceId = '';          // host of the selected speaker (X-TS-Device), or PHONE
+  const PHONE = 'phone';      // "This phone": the app plays the radio itself
   let favorites = [];
   let recentList = [];
   let lastResults = [];
@@ -1027,7 +1037,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
 
   async function call(method, path, body, quiet = false) {
     const headers = { 'Content-Type': 'application/json' };
-    if (deviceId) headers['X-TS-Device'] = deviceId;
+    if (deviceId && deviceId !== PHONE) headers['X-TS-Device'] = deviceId;
     const opts = { method, headers };
     if (body) opts.body = JSON.stringify(body);
     try {
@@ -1104,8 +1114,117 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     if (view === 'player') { cancelAssign(); requestAnimationFrame(updateSegIndicator); }
   }
 
+  // ── This phone (1.8) ────────────────────────────────────────────────────────
+  // Picked in the speaker menu, the app plays the station itself in an <audio>
+  // element: no speaker, no server in between (https streams only for now; a
+  // secure page may not play http ones). The player's status is made up here
+  // in the shape of /api/status, so the rest of the page works as for a speaker.
+  // The song comes from the server (/api/song), and the lock screen shows it
+  // (Media Session).
+  const phoneMode = () => deviceId === PHONE;
+  const PHONE_NAME = /iPad|Tablet/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ? 'This tablet'
+    : window.matchMedia('(pointer: coarse)').matches ? 'This phone' : 'This computer';
+  const phoneAudio = new Audio();
+  phoneAudio.preload = 'none';
+  let phoneSt = null;         // the station the phone plays (or paused)
+  // iPhones ignore the volume set by a web page: use the phone's buttons there.
+  const canSetVolume = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
+
+  function applyPhoneMode() {
+    document.body.classList.toggle('phone-mode', phoneMode());
+    document.body.classList.toggle('no-vol', !canSetVolume);
+  }
+
+  async function phoneStatus() {
+    const st = phoneSt, a = phoneAudio;
+    let song = null;
+    if (st && !a.paused) {
+      const r = await call('GET', `/api/song?url=${encodeURIComponent(st.url)}&name=${encodeURIComponent(st.name)}`, null, true);
+      song = r && r.song;
+    }
+    return {
+      source: st ? 'LOCAL_INTERNET_RADIO' : 'INVALID_SOURCE',
+      playStatus: !st ? '' : a.paused ? 'PAUSE_STATE' : a.readyState < 3 ? 'BUFFERING_STATE' : 'PLAY_STATE',
+      track: '', artist: '', album: '', stationName: st ? st.name : '', art: st ? st.favicon || '' : '',
+      volume: String(Math.round(a.volume * 100)), muted: String(a.muted), song, sleep: null, alarm: null,
+    };
+  }
+
+  function phonePlay(st) {
+    if (location.protocol === 'https:' && st.url.startsWith('http:')) {
+      toast("This station can't play on the phone yet (it isn't https). Coming in the next update.", true);
+      return false;
+    }
+    phoneSt = st;
+    phoneAudio.src = st.url;          // live radio: always (re)connect, never resume an old buffer
+    phoneAudio.play().catch(phoneFailed);
+    setMediaSession(null);
+    return true;
+  }
+
+  function phoneStop() {
+    phoneAudio.pause();
+    phoneAudio.removeAttribute('src');
+    phoneAudio.load();
+    phoneSt = null;
+    if ('mediaSession' in navigator) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }
+  }
+
+  function phoneFailed(e) {
+    if (e && e.name === 'AbortError') return;     // replaced by another station
+    if (!phoneSt) return;
+    toast(`${phoneSt.name} won't play on ${PHONE_NAME.toLowerCase()}`, true);
+    stopTuning();
+    phoneStop();
+    current = null;
+    refresh();
+  }
+  phoneAudio.addEventListener('error', () => phoneFailed());
+  ['playing', 'pause', 'waiting'].forEach(ev => phoneAudio.addEventListener(ev, () => { if (phoneMode()) refresh(); }));
+
+  function phoneKey(name) {
+    if (name === 'PLAY') { if (phoneSt) phonePlay(phoneSt); }
+    else if (name === 'PAUSE') phoneAudio.pause();
+    else if (name === 'STOP') { phoneStop(); current = null; }
+    else if (name === 'MUTE') phoneAudio.muted = !phoneAudio.muted;
+    else if (name.startsWith('PRESET_')) {
+      const p = presets.find(x => +x.id === +name.slice(7));
+      if (p && p.url) playStation({ id: '', name: p.name, url: p.url, favicon: p.favicon || '' });
+      else stopTuning();
+    }
+    setTimeout(refresh, 300);
+  }
+
+  let mediaKey = '';
+  function setMediaSession(song) {
+    if (!('mediaSession' in navigator) || !phoneSt) return;
+    const key = phoneSt.url + '\n' + (song ? song.artist + '\n' + song.title + '\n' + song.cover : '');
+    if (key === mediaKey) return;
+    mediaKey = key;
+    const pic = (song && song.cover) || phoneSt.favicon;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: song ? song.title : phoneSt.name,
+      artist: song ? (song.artist || phoneSt.name) : 'TouchingSounds',
+      album: song ? phoneSt.name : '',
+      artwork: pic ? [{ src: location.origin + artUrl(pic), sizes: '512x512' }]
+                   : [{ src: '/static/icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
+    });
+  }
+  if ('mediaSession' in navigator) {
+    const ms = navigator.mediaSession;
+    try {
+      ms.setActionHandler('play', () => phoneKey('PLAY'));
+      ms.setActionHandler('pause', () => phoneKey('PAUSE'));
+      ms.setActionHandler('stop', () => phoneKey('STOP'));
+    } catch {}
+  }
+
   // ── Controls ────────────────────────────────────────────────────────────────
-  async function key(name) { await call('POST', `/api/key/${name}`); setTimeout(refresh, 500); }
+  async function key(name) {
+    if (phoneMode()) return phoneKey(name);
+    await call('POST', `/api/key/${name}`); setTimeout(refresh, 500);
+  }
 
   // Power: on from standby (the speaker resumes its last source), else to standby.
   // The server only presses POWER when the speaker isn't in that state already.
@@ -1143,6 +1262,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   let volTimer, volBusyUntil = 0;
   function setVol(v) {
     volBusyUntil = Date.now() + 1500;
+    if (phoneMode()) { phoneAudio.volume = v / 100; return; }
     clearTimeout(volTimer);
     volTimer = setTimeout(() => call('POST', '/api/volume', { level: +v }), 200);
   }
@@ -1154,6 +1274,14 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
 
   // ── Stations ────────────────────────────────────────────────────────────────
   async function playStation(st) {
+    if (phoneMode()) {
+      if (!phonePlay(st)) { stopTuning(); return; }
+      startTuning(st);
+      current = st;
+      call('POST', '/api/history', st, true).then(loadHistory);
+      setTimeout(refresh, 300);
+      return;
+    }
     startTuning(st);
     const ok = await call('POST', '/api/play', st);
     if (!ok) { stopTuning(); refresh(); return; }
@@ -1452,7 +1580,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   // or at once if this speaker hasn't answered since the page loaded.
   let failCount = 0, everOnline = false;
   async function refresh() {
-    const s = await call('GET', '/api/status', null, true);
+    const s = phoneMode() ? await phoneStatus() : await call('GET', '/api/status', null, true);
     if (!s) {
       failCount++;
       if (failCount >= 2 || !everOnline) setOffline(true);
@@ -1461,7 +1589,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     failCount = 0;
     everOnline = true;
     setOffline(false);
-    if (sourcesFor !== deviceId) loadSources();
+    if (sourcesFor !== deviceId && !phoneMode()) loadSources();
 
     const prevName = spk && spk.stationName;
     spk = s;
@@ -1485,6 +1613,11 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
           ? (s.track && s.stationName && s.track !== s.stationName ? s.stationName : heroMeta(current))
           : [s.artist, s.album].filter(Boolean).join(' · ');
         badge = SOURCE_LABELS[s.source] || s.source || '—';
+        if (phoneMode() && s.source === 'INVALID_SOURCE') {
+          name = 'Pick a station';
+          sub = `It plays here, on ${PHONE_NAME.toLowerCase()}`;
+          badge = PHONE_NAME;
+        }
         if (s.source === 'STANDBY') {   // the badge already says Standby: say how to wake it
           name = 'Tap play to turn it on';
           sub = 'or the power button in the corner';
@@ -1533,6 +1666,10 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     markActiveSource(s.source);
     renderNowActions();
     renderPower(s.source);
+    if (phoneMode() && 'mediaSession' in navigator) {
+      setMediaSession(s.song || null);
+      navigator.mediaSession.playbackState = !phoneSt ? 'none' : phoneAudio.paused ? 'paused' : 'playing';
+    }
     renderSleep(s.sleep || null);
     renderAlarm(s.alarm || null);
     if (prevName !== s.stationName) {
@@ -2068,22 +2205,29 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     let saved = '';
     try { saved = localStorage.getItem('ts-device') || ''; } catch {}
     const pick = devices.find(d => d.id === saved) || devices.find(d => d.primary) || devices[0];
-    deviceId = pick ? pick.id : '';
+    deviceId = saved === PHONE ? PHONE : pick ? pick.id : '';
+    applyPhoneMode();
     renderDevicePicker();
   }
 
   function renderDevicePicker() {
     const d = devices.find(x => x.id === deviceId);
-    $('device-name').textContent = d ? d.name : 'SoundTouch';
+    $('device-name').textContent = phoneMode() ? PHONE_NAME : d ? d.name : 'SoundTouch';
     const btn = $('device-btn');
     btn.disabled = false;
-    btn.title = d ? `${d.name} · ${d.type}` : '';
+    btn.title = phoneMode() ? `${PHONE_NAME}: plays here` : d ? `${d.name} · ${d.type}` : '';
+    const ph = phoneMode();
     $('device-menu').innerHTML = devices.map(x => `
       <button class="device-opt ${x.id === deviceId ? 'selected' : ''}" role="menuitemradio" aria-checked="${x.id === deviceId}" data-id="${esc(x.id)}">
         <span class="dot ${x.online ? '' : 'offline'}"></span>
         <span><div class="do-name">${esc(x.name)}</div><div class="do-type">${esc(x.type || x.id)}${x.online ? '' : ' · offline'}</div></span>
         ${x.id === deviceId ? '<svg class="do-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>' : ''}
       </button>`).join('') + `
+      <button class="device-opt ${ph ? 'selected' : ''}" role="menuitemradio" aria-checked="${ph}" data-id="${PHONE}">
+        <svg class="do-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></svg>
+        <span><div class="do-name">${esc(PHONE_NAME)}</div><div class="do-type">Plays here, not on a speaker</div></span>
+        ${ph ? '<svg class="do-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>' : ''}
+      </button>
       <div class="dm-sep" role="separator"></div>
       <button class="device-opt dm-add" role="menuitem" data-wizard="1">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -2102,7 +2246,9 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   async function selectDevice(id) {
     toggleDeviceMenu(false);
     if (id === deviceId) return;
+    if (phoneMode()) phoneStop();    // leaving the phone: it stops playing
     deviceId = id;
+    applyPhoneMode();
     try { localStorage.setItem('ts-device', id); } catch {}
     renderDevicePicker();
     spk = null; current = null; presets = [];
@@ -2113,7 +2259,8 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     await refresh();
     await loadPresets();
     const d = devices.find(x => x.id === id);
-    if (d) toast('Now controlling ' + d.name);
+    if (id === PHONE) toast(`Plays on ${PHONE_NAME.toLowerCase()} now`);
+    else if (d) toast('Now controlling ' + d.name);
   }
 
   $('device-btn').addEventListener('click', e => { e.stopPropagation(); toggleDeviceMenu(); });

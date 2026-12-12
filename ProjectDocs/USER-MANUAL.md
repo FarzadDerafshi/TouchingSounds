@@ -59,6 +59,13 @@ light/dark setting, the default), **light** (sun) and **dark** (moon).
 
 ## Player
 
+- **This phone:** in the speaker menu at the top, *This phone* makes the app play the radio
+  itself, without a speaker. Presets (the main speaker's), favorites, recent and search
+  then play on the phone, and the lock screen shows the station, the song and play/pause.
+  On iPhone use the phone's volume buttons. For now, away from home only stations with a
+  secure (https) address play; the app says so for the others. Pick a speaker again to stop
+  the phone and control that speaker.
+
 - Station logo, name and details, with **Favorite** and **Save to preset** buttons when an
   internet-radio station from the app is playing. The glow behind the player takes its
   colour from the station's logo.

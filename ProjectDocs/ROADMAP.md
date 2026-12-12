@@ -5,11 +5,6 @@
 _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Department
 `ProjectDocs/SESSION-RULES.md`). Move each item into Next / Later when you take it on._
 
-- **2026-12-11: Listen to the radio stations on the phone or tablet itself.** Today the app is
-  a remote control for the speakers. Farzad would also like to play the same radio stations
-  (the ones saved in the app) directly on his own phone or tablet, without a speaker, if
-  possible. To check: whether the saved stations' stream URLs can be played in the app, and how
-  well (stream formats, playing in the background / with the screen locked, Android and iPhone).
 - **2026-12-12: Start the radio automatically when Farzad arrives home or at the office.**
   When he comes into the house or the office, the speaker that is available there turns on and
   plays a default radio station, or the station that was playing last. Idea: use Home Assistant
@@ -21,6 +16,10 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
 
 ## Next
 
+- **This phone, step 2:** a server relay so `http://` stations (Radyo Voyage, Peaceful Piano
+  http, Jazz Radio, NPO Radio 1, one Detskoe) and HLS on Android play on the phone away from
+  home. Like `/relay`, but reachable through Cloudflare, so only for saved stations; check
+  Cloudflare's limits on long audio streams. After the user has tested step 1 (1.8.0).
 - **Remote deploys from the dev PC.** Releases can be started from Telegram `/release`
   since 2026-10-20, but a Claude Code session still can't start one or read the server's
   logs. OpenSSH Server on the Office Server (key login only) would allow that.
@@ -46,9 +45,9 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
 - Alarm snooze, and a gentler wake-up option (longer rise).
 - Song titles for Number One FM and Europa Plus, if a now-playing source turns up
   (Europa Plus's site API has a playlist call that came back empty).
-- Lock-screen media controls on phones (Media Session API), so volume/stop work without
-  opening the app. Probably not feasible: phones only show these controls while the page
-  itself plays audio, and here the speaker plays, not the phone.
+- Lock-screen media controls on phones for the speakers (Media Session API). Done for
+  *This phone* (1.8.0); for a speaker probably not feasible, since phones only show these
+  controls while the page itself plays audio.
 - Link your own Spotify to the adapter (its previous owner's login was removed).
 - Group the two speakers (multiroom), if the firmware allows it across the tunnel.
 - **Speakers without a VPN (only if this ever becomes a product).** Asked 2026-11-05: could
@@ -72,6 +71,8 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
 
 ## Done
 
+- 1.8.0 (2026-12-12): *This phone* in the speaker menu: the app plays the radio itself, with lock-screen
+  controls (https stations; step 1 of the 2026-12-11 inbox idea).
 - 1.7.1 (2026-12-12): clearer standby screen; Play turns the speaker on, Stop hidden in standby.
 - 1.7.0 (2026-12-12, live `59fb373`): power button in the player: switch the speaker to standby, or on
   again (from the 2026-12-10 inbox idea; POWER key checked on OfficeSounds first).

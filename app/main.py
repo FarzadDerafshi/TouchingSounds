@@ -228,6 +228,16 @@ async def status():
     }
 
 
+@api.get("/api/song")
+async def song(url: str, name: str = ""):
+    """The song on a saved station, for the phone playing it itself (no speaker).
+    Only saved stations: this opens the stream on the server, and the app is
+    reachable from the internet."""
+    if url not in library.known_urls():
+        raise HTTPException(404, detail="Not a saved station")
+    return {"song": songs.current(url, name)}
+
+
 @api.post("/api/sleep")
 async def set_sleep(body: SleepBody):
     """Standby after `minutes` (with a fade-out over the last minute); 0 cancels."""

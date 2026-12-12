@@ -173,11 +173,33 @@ async def play(st: Station):
     except (BoseError, Exception) as exc:
         log.error("play failed: %s", exc)
         raise HTTPException(502, detail=str(exc))
+    _add_history(st)
+    return {"ok": True}
+
+
+def _add_history(st: Station) -> None:
     entry = _station_dict(st)
     entry["playedAt"] = int(time.time())
     history = [h for h in _read_list(_HISTORY_FILE) if h.get("id") != entry["id"]]
     _write_list(_HISTORY_FILE, [entry] + history[: _HISTORY_MAX - 1])
+
+
+@router.post("/api/history")
+async def add_history(st: Station):
+    """Record a station played somewhere else (on the phone itself) in Recent."""
+    _add_history(st)
     return {"ok": True}
+
+
+def known_urls() -> set[str]:
+    """Stream URLs of saved stations: favorites, recent, and every speaker's presets."""
+    urls = {s["url"] for s in saved_stations()}
+    for d in bose.DEVICES:
+        for p in marge.presets(d.host).values():
+            st = bose.decode_orion_location(p.get("location", "")) or {}
+            if st.get("streamUrl"):
+                urls.add(st["streamUrl"])
+    return urls
 
 
 @router.get("/api/history")
