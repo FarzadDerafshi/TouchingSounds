@@ -201,6 +201,17 @@ html[data-theme="light"] .hero-card::before {
   background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--tint) 22%, transparent), transparent 68%);
 }
 .hero-card > * { position: relative; }
+.hero-card > .btn-power {
+  position: absolute; top: 12px; right: 12px; z-index: 2; width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; color: var(--text-dim);
+  background: var(--surface-2); border: 1px solid var(--border); transition: background .15s, color .15s, transform .12s;
+}
+.btn-power svg { width: 17px; height: 17px; }
+.btn-power:hover { background: var(--surface-hover); color: var(--text); }
+.btn-power:active { transform: scale(.9); }
+.btn-power.standby { background: var(--accent-soft); color: var(--accent-hi); border-color: var(--accent); }
+.btn-power.busy { opacity: .5; pointer-events: none; }
+.hero-card.offline > .btn-power { display: none; }
 
 /* Speaker unreachable: say so, and stop offering controls that can't work */
 .offline-note { display: none; text-align: center; margin: -4px 0 18px; }
@@ -785,6 +796,9 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   <!-- ── Player column ── -->
   <section class="col-player" aria-label="Player">
     <div class="hero-card" id="hero-card">
+      <button class="btn-power" id="btn-power" onclick="togglePower()" aria-label="Switch the speaker to standby" title="Switch to standby">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>
+      </button>
       <div class="art-wrap" id="art-wrap">
         <div class="art" id="art"><svg><use href="#i-note"/></svg></div>
         <div class="st-badge" id="st-badge" aria-hidden="true"></div>
@@ -1092,6 +1106,26 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
 
   // ── Controls ────────────────────────────────────────────────────────────────
   async function key(name) { await call('POST', `/api/key/${name}`); setTimeout(refresh, 500); }
+
+  // Power: on from standby (the speaker resumes its last source), else to standby.
+  // The server only presses POWER when the speaker isn't in that state already.
+  async function togglePower() {
+    const b = $('btn-power');
+    const on = !!spk && spk.source === 'STANDBY';
+    b.classList.add('busy');
+    const r = await call('POST', '/api/power', { on });
+    b.classList.remove('busy');
+    if (r) toast(r.on ? 'Speaker on' : 'Speaker in standby');
+    refresh();
+  }
+
+  function renderPower(source) {
+    const standby = source === 'STANDBY';
+    const b = $('btn-power');
+    b.classList.toggle('standby', standby);
+    b.title = standby ? 'Turn on' : 'Switch to standby';
+    b.setAttribute('aria-label', standby ? 'Turn the speaker on' : 'Switch the speaker to standby');
+  }
 
   async function togglePlay() {
     const playing = playStatus === 'PLAY_STATE';
@@ -1492,6 +1526,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
 
     markActiveSource(s.source);
     renderNowActions();
+    renderPower(s.source);
     renderSleep(s.sleep || null);
     renderAlarm(s.alarm || null);
     if (prevName !== s.stationName) {

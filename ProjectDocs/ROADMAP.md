@@ -5,12 +5,6 @@
 _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Department
 `ProjectDocs/SESSION-RULES.md`). Move each item into Next / Later when you take it on._
 
-- **2026-12-10: Turn the selected speaker off from the app.** Today the app can only stop or
-  pause what is playing (radio or anything else); there is no way to switch the speaker itself
-  off (standby). Farzad wants: (1) find out whether it is possible and feasible on SoundTouch
-  (e.g. a power/standby command through the speaker's local API), (2) test it on a real
-  speaker, (3) if it works, add a power-off (and ideally power-on) control for the selected
-  speaker. Report back to Farzad if it turns out not to be possible.
 - **2026-12-11: Listen to the radio stations on the phone or tablet itself.** Today the app is
   a remote control for the speakers. Farzad would also like to play the same radio stations
   (the ones saved in the app) directly on his own phone or tablet, without a speaker, if
@@ -27,16 +21,6 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
 
 ## Next
 
-- **Try 1.5 on a real speaker** (a spare or second-hand one, not the home SoundTouch 20,
-  since setup mode resets it): the cable path's Wi-Fi scan and join, the phone
-  hand-over in setup mode on an iPhone, and the SoundTouch 30, 10 and Link Adapter button
-  drawings (marked as unchecked in the app). Safest first test: remove OfficeSounds in the
-  app and add it again (it's on Wi-Fi, so no reset is needed).
-- **Re-adding a speaker the app already knows** (e.g. the home SoundTouch 20 after a factory
-  reset): the wizard lists it under "Already added" and the address field refuses it, so
-  the takeover can't be started from the app. The primary can't be removed either. Until
-  that's handled, a reset primary is set up again by restarting the container; and its
-  root-shell route needs `remote_services`, which a reset may turn off.
 - **Remote deploys from the dev PC.** Releases can be started from Telegram `/release`
   since 2026-10-20, but a Claude Code session still can't start one or read the server's
   logs. OpenSSH Server on the Office Server (key login only) would allow that.
@@ -47,6 +31,18 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
 
 ## Later / ideas
 
+- _Parked 2026-12-12 (Farzad): the two wizard items below wait for a real case (a new or reset
+  speaker), so they get tested in practice rather than staged._
+- **Try 1.5 on a real speaker** (a spare or second-hand one, not the home SoundTouch 20,
+  since setup mode resets it): the cable path's Wi-Fi scan and join, the phone
+  hand-over in setup mode on an iPhone, and the SoundTouch 30, 10 and Link Adapter button
+  drawings (marked as unchecked in the app). Safest first test: remove OfficeSounds in the
+  app and add it again (it's on Wi-Fi, so no reset is needed).
+- **Re-adding a speaker the app already knows** (e.g. the home SoundTouch 20 after a factory
+  reset): the wizard lists it under "Already added" and the address field refuses it, so
+  the takeover can't be started from the app. The primary can't be removed either. Until
+  that's handled, a reset primary is set up again by restarting the container; and its
+  root-shell route needs `remote_services`, which a reset may turn off.
 - Alarm snooze, and a gentler wake-up option (longer rise).
 - Song titles for Number One FM and Europa Plus, if a now-playing source turns up
   (Europa Plus's site API has a playlist call that came back empty).
@@ -76,6 +72,8 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
 
 ## Done
 
+- 1.7.0 (2026-12-12, not released yet): power button in the player: switch the speaker to standby, or on
+  again (from the 2026-12-10 inbox idea; POWER key checked on OfficeSounds first).
 - 1.6.1 (2026-11-05, live `d2b379e`): two quick preset presses no longer swap stations forever.
 - 1.6.0 (2026-11-05, live with 1.6.1): speaker clocks kept on the right local time by the server (the
   SoundTouch 20's old zone data ran Istanbul an hour behind in winter).

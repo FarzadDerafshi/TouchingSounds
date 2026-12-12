@@ -164,6 +164,9 @@ class SourceBody(BaseModel):
 class SleepBody(BaseModel):
     minutes: int
 
+class PowerBody(BaseModel):
+    on: bool
+
 class AlarmBody(BaseModel):
     time: str | None = None          # "HH:MM", in tz
     days: list[int] | None = None    # 0 = Monday … 6 = Sunday; empty = once
@@ -275,6 +278,33 @@ async def test_alarm(alarm_id: str):
         return alarm.test(bose.host(), alarm_id)
     except KeyError:
         raise HTTPException(404, detail="No such alarm")
+
+
+@api.post("/api/power")
+async def set_power(body: PowerBody):
+    """Switch the speaker on (it resumes its last source) or to standby.
+
+    The firmware only has a POWER toggle key, so it is sent only when the
+    speaker isn't in the wanted state already: two quick taps, or a tap from a
+    second phone, can't flip it back.  Switching off also cancels a sleep timer.
+    """
+    async def _src() -> str:
+        return ET.fromstring(await bose.now_playing()).get("source", "")
+    try:
+        src = await _src()
+        if (src == "STANDBY") == body.on:
+            log.info("power -> %s", "on" if body.on else "standby")
+            if not body.on:
+                sleep.cancel(bose.host())
+            await bose.key("POWER")
+            for _ in range(8):           # usually changes within a second
+                await asyncio.sleep(0.5)
+                src = await _src()
+                if (src == "STANDBY") != body.on:
+                    break
+    except (BoseError, Exception) as e:
+        raise _502(e)
+    return {"on": src != "STANDBY", "source": src}
 
 
 @api.post("/api/key/{key_name}")

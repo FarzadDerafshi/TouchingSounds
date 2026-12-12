@@ -4,6 +4,22 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.7.0] — 2026-12-12  **Switch the speaker on and off from the app**
+
+### Added
+- A power button in the top-right corner of the player. When the speaker is on, it switches
+  it to standby; when it's in standby, the button is highlighted and turns the speaker on,
+  and it resumes what it was playing last. Until now the app could only stop or pause.
+- `POST /api/power` with `{"on": true|false}`. The speaker only has a POWER toggle key, so
+  the server presses it only when the speaker isn't in the wanted state already: two quick
+  taps, or a tap from a second phone, can't switch it back. Switching off also cancels a
+  running sleep timer.
+- Checked on the real OfficeSounds Wireless Link Adapter before building: POWER woke it in
+  about a second, playing its last station, and a second POWER put it back in standby
+  about a second later.
+
+---
+
 ## [1.6.1] — 2026-11-05  **Two quick preset presses no longer swap stations forever**
 
 Live 2026-11-05 (`d2b379e`, together with 1.6.0). The user confirmed it: the station
