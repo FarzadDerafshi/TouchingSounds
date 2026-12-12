@@ -4,7 +4,24 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.9.1] — 2026-12-13  **Pausing from the lock screen keeps the station there**
+
+### Fixed
+- Pausing *This phone* from the iPhone lock screen replaced the song and cover with the app
+  icon, then the lock screen lost the station altogether, and its play button started
+  something else on the phone (reported by the user on 1.9.0). The app stopped asking for
+  the song while paused and rebuilt the lock-screen info without it; changing that info on
+  a paused page seems to make iOS let go of it. Now the last song stays while paused, and
+  the lock-screen info only changes when the song or station does.
+- Play after a pause of under a minute resumes the same audio instead of reconnecting;
+  after a longer pause it reconnects, to hear the radio as it is now.
+
+---
+
 ## [1.9.0] — 2026-12-13  **Every saved station plays on the phone**
+
+Live 2026-12-13, tested by the user: Radyo Voyage (http) plays on the phone away from home,
+and the lock screen shows the song and its cover.
 
 ### Added
 - `http://` stations (Radyo Voyage, Peaceful Piano, Jazz Radio, NPO Radio 1, …) now play on

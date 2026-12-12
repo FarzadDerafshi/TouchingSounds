@@ -1128,6 +1128,8 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   const phoneAudio = new Audio();
   phoneAudio.preload = 'none';
   let phoneSt = null;         // the station the phone plays (or paused)
+  let phoneSong = null;       // its last known song
+  let pausedAt = 0;           // when the phone was paused
   // iPhones ignore the volume set by a web page: use the phone's buttons there.
   const canSetVolume = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
 
@@ -1138,11 +1140,12 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
 
   async function phoneStatus() {
     const st = phoneSt, a = phoneAudio;
-    let song = null;
+    // Paused: keep the last song, so the lock screen doesn't change (1.9.1).
     if (st && !a.paused) {
       const r = await call('GET', `/api/song?url=${encodeURIComponent(st.url)}&name=${encodeURIComponent(st.name)}`, null, true);
-      song = r && r.song;
+      if (r) phoneSong = r.song || null;
     }
+    const song = st ? phoneSong : null;
     return {
       source: st ? 'LOCAL_INTERNET_RADIO' : 'INVALID_SOURCE',
       playStatus: !st ? '' : a.paused ? 'PAUSE_STATE' : a.readyState < 3 ? 'BUFFERING_STATE' : 'PLAY_STATE',
@@ -1163,6 +1166,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   const isSaved = url => [...favorites, ...recentList, ...presets].some(x => x.url === url);
 
   function phonePlay(st) {
+    if (st !== phoneSt) phoneSong = null;
     phoneSt = st;
     // Live radio: always (re)connect, never resume an old buffer.
     phoneAudio.src = phoneNeedsServer(st.url) ? '/api/listen?url=' + encodeURIComponent(st.url) : st.url;
@@ -1176,6 +1180,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     phoneAudio.removeAttribute('src');
     phoneAudio.load();
     phoneSt = null;
+    phoneSong = null;
     if ('mediaSession' in navigator) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }
   }
 
@@ -1195,8 +1200,14 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   ['playing', 'pause', 'waiting'].forEach(ev => phoneAudio.addEventListener(ev, () => { if (phoneMode()) refresh(); }));
 
   function phoneKey(name) {
-    if (name === 'PLAY') { if (phoneSt) phonePlay(phoneSt); }
-    else if (name === 'PAUSE') phoneAudio.pause();
+    if (name === 'PLAY') {
+      // A short pause resumes the same audio, keeping the lock screen as it is;
+      // after a longer one, reconnect to hear the radio as it is now.
+      if (!phoneSt) {}
+      else if (phoneAudio.src && Date.now() - pausedAt < 60000) phoneAudio.play().catch(phoneFailed);
+      else phonePlay(phoneSt);
+    }
+    else if (name === 'PAUSE') { pausedAt = Date.now(); phoneAudio.pause(); }
     else if (name === 'STOP') { phoneStop(); current = null; }
     else if (name === 'MUTE') phoneAudio.muted = !phoneAudio.muted;
     else if (name.startsWith('PRESET_')) {

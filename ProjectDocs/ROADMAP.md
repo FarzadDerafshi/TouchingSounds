@@ -67,7 +67,8 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
 
 ## Done
 
-- 1.9.0 (2026-12-13): *This phone* step 2: http and HLS stations through `/api/listen`; song on the
+- 1.9.1 (2026-12-13): pausing on the iPhone lock screen keeps the station and song there.
+- 1.9.0 (2026-12-13, live, tested): *This phone* step 2: http and HLS stations through `/api/listen`; song on the
   lock screen.
 - 1.8.0 (2026-12-12, live, tested on iPhone): *This phone* in the speaker menu: the app plays the radio itself, with lock-screen
   controls (https stations; step 1 of the 2026-12-11 inbox idea).
