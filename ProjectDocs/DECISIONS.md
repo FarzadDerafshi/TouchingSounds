@@ -5,6 +5,34 @@ Why things are built the way they are, not what they do (that's
 
 ---
 
+## 2026-12-13 — The phone's re-stream (`/api/listen`) serves saved stations only
+
+**Problem:** *This phone* (1.8) needs the server to pass on `http://` stations (a secure
+page may not play them) and HLS on Android. Unlike `/relay`, that endpoint must work
+through Cloudflare, since the phone is often away from home.
+
+**Decision:** `GET /api/listen` (and `GET /api/song`) only accept a URL that is a saved
+station: in favorites, recent, or any speaker's presets. Playing a new station on the phone
+saves it to Recent first (`POST /api/history`). `https://` stations play straight from the
+station and never touch the server.
+
+**Why:** an endpoint that fetches any URL with ffmpeg, reachable from the internet, is an
+open proxy, even behind Cloudflare Access. Saved stations cover every real use, and the
+save happens anyway when a station is played. Sharing the relay's ffmpeg pipeline
+(`_mp3_stream`) keeps one way of re-streaming.
+
+---
+
+## 2026-12-12 — Power on/off only presses POWER when the state differs
+
+**Decision:** `POST /api/power {on}` reads the speaker's source first and sends the POWER
+key only if it isn't already in the wanted state (STANDBY or not).
+
+**Why:** the firmware has only a POWER toggle. A plain toggle from the app would let a
+double tap, or a second phone, switch the speaker straight back.
+
+---
+
 ## 2026-11-05 — Speaker clocks: fixed-offset zones, checked by the server
 
 **Problem:** the speakers' time-zone data is from before 2016. A SoundTouch 20 set to

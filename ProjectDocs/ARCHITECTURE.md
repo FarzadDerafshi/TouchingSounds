@@ -71,6 +71,26 @@ for its account.
    or the stream itself read for ICY titles); later asks just read what it found. A
    watcher stops 45 s after the last ask, so nothing is read while the app is closed.
 
+## Playing on the phone itself ("This phone", 1.8-1.9)
+
+Picking *This phone* in the speaker menu makes the web app play the station in its own
+`<audio>` element; no speaker is involved, and no `X-TS-Device` header is sent.
+
+1. The app records the station with `POST /api/history` (Recent).
+2. `https://` streams play straight from the station. `http://` ones (a secure page may
+   not play them) and HLS where the browser has none (Android) go through
+   `GET /api/listen?url=…`: the relay's ffmpeg MP3 pipeline, but reachable through
+   Cloudflare, so it serves **saved stations only** (`library.known_urls()`: favorites,
+   recent, every speaker's presets).
+3. The app builds its player status itself, in the shape of `/api/status`, and asks
+   `GET /api/song?url=&name=` (saved stations only) for the song. The lock screen gets the
+   station, song and cover through the Media Session API; while the screen is locked and
+   the phone plays, the app checks every 15 s. Paused, the last song is kept so iOS keeps
+   the lock-screen player.
+
+Power, sleep timer, alarms, sources and saving presets are hidden for the phone; presets
+shown are the primary speaker's.
+
 Preset buttons store the same kind of location, so a button press goes through steps 3-5
 on its own. As a safety net, `bose.run_preset_listener` watches the speaker's websocket.
 If a press doesn't end up on our station within 3 s, it selects the station itself.
@@ -80,8 +100,8 @@ If a press doesn't end up on our station within 3 s, it selects the station itse
 | File | Role |
 |---|---|
 | `server.py` | Entry point. Runs uvicorn with a transport wrapper that restores the `ETag` header's capitalisation; uvicorn lowercases it, and the firmware ignores `etag`. |
-| `main.py` | FastAPI app: lifespan (speaker setup, preset sync, websocket listener), speaker control API (`/api/status`, `/api/key`, `/api/volume`, `/api/source`, `/api/sources`), BMX stand-in, relay, diagnostics, Cloudflare guard, static files. |
-| `library.py` | The app's library: `/api/search` (radio-browser.info), `/api/favorites`, `/api/history`, `/api/presets`, `/api/play`, `/api/art` (logo proxy), `/api/version`. |
+| `main.py` | FastAPI app: lifespan (speaker setup, preset sync, websocket listener), speaker control API (`/api/status`, `/api/power`, `/api/key`, `/api/volume`, `/api/source`, `/api/sources`), `/api/song` and `/api/listen` for *This phone*, BMX stand-in, relay, diagnostics, Cloudflare guard, static files. |
+| `library.py` | The app's library: `/api/search` (radio-browser.info), `/api/favorites`, `/api/history` (GET, POST, DELETE), `/api/presets`, `/api/play`, `/api/art` (logo proxy), `/api/version`. |
 | `songs.py` | The song now playing on an internet-radio stream: station feeds (Power group, Radyo Voyage) or ICY `StreamTitle`, plus a cover search (Deezer, iTunes). Watchers run only while the app polls. |
 | `sleep.py` | Sleep timer per device: fade out over the last minute, standby, volume back. In memory. |
 | `alarm.py` | Alarms per device: a 15 s clock rings due alarms (quiet start, station, volume rise over 90 s, preset backups) and records the outcome. Stored in `data/alarms.json`; times in the zone of the phone that set them. |
