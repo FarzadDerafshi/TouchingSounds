@@ -72,7 +72,8 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
 
 ## Done
 
-- 1.7.0 (2026-12-12, not released yet): power button in the player: switch the speaker to standby, or on
+- 1.7.1 (2026-12-12): clearer standby screen; Play turns the speaker on, Stop hidden in standby.
+- 1.7.0 (2026-12-12, live `59fb373`): power button in the player: switch the speaker to standby, or on
   again (from the 2026-12-10 inbox idea; POWER key checked on OfficeSounds first).
 - 1.6.1 (2026-11-05, live `d2b379e`): two quick preset presses no longer swap stations forever.
 - 1.6.0 (2026-11-05, live with 1.6.1): speaker clocks kept on the right local time by the server (the

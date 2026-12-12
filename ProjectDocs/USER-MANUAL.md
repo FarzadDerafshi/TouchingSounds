@@ -76,7 +76,8 @@ light/dark setting, the default), **light** (sun) and **dark** (moon).
   Swipe down or tap ✕ to close.
 - **Power:** the button in the player's top-right corner. When the speaker is on, a tap
   switches it to standby. In standby the button is highlighted, and a tap turns the speaker
-  on again; it carries on with what it played last. Tapping twice doesn't undo it. Switching
+  on again; it carries on with what it played last. In standby, Play does the same, and
+  Stop is hidden. Tapping twice doesn't undo it. Switching
   off also cancels a sleep timer.
 - **Sleep timer:** the moon button next to stop. Pick 15, 30 or 45 minutes, or 1, 1.5 or
   2 hours; the button then shows the time left. Over the last minute the sound fades

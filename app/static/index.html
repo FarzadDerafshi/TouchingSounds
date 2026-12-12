@@ -234,7 +234,7 @@ body.spk-offline .transport, body.spk-offline .vol-row, body.spk-offline .ctl-ca
 @media (prefers-reduced-motion: reduce) { .hero-card.tuning .art { animation: none; } }
 
 /* Skip buttons only for sources that have tracks */
-.transport .skip[hidden] { display: none; }
+.transport .skip[hidden], .transport .btn-stop[hidden] { display: none; }
 
 /* Choosing a station for an empty preset */
 .assign-banner { display: none; align-items: center; gap: 10px; margin-bottom: 12px; padding: 12px 14px;
@@ -1128,6 +1128,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   }
 
   async function togglePlay() {
+    if (spk && spk.source === 'STANDBY') return togglePower();   // play in standby = turn on
     const playing = playStatus === 'PLAY_STATE';
     setPlayIcons(!playing);   // show the change now; the next refresh confirms it
     playStatus = playing ? 'PAUSE_STATE' : 'PLAY_STATE';
@@ -1484,6 +1485,10 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
           ? (s.track && s.stationName && s.track !== s.stationName ? s.stationName : heroMeta(current))
           : [s.artist, s.album].filter(Boolean).join(' · ');
         badge = SOURCE_LABELS[s.source] || s.source || '—';
+        if (s.source === 'STANDBY') {   // the badge already says Standby: say how to wake it
+          name = 'Tap play to turn it on';
+          sub = 'or the power button in the corner';
+        }
       }
       const songKey = song ? song.artist + '\n' + song.title : '';
       if (songKey !== lastSongKey) {
@@ -1512,6 +1517,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     }
     $('miniplayer').classList.toggle('has-source', !['STANDBY', 'INVALID_SOURCE', ''].includes(s.source));
     document.querySelectorAll('.transport .skip').forEach(b => { b.hidden = !TRACK_SOURCES.has(s.source); });
+    document.querySelector('.transport .btn-stop').hidden = s.source === 'STANDBY';
 
     if (Date.now() > volBusyUntil) {
       const vol = parseInt(s.volume) || 0;

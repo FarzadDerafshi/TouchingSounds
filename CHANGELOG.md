@@ -4,7 +4,20 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.7.1] — 2026-12-12  **Clearer standby screen**
+
+### Changed
+- In standby the player no longer says "Standby" twice (badge and title). The title now says
+  how to wake the speaker: "Tap play to turn it on", with "or the power button in the corner"
+  under it.
+- In standby, Play turns the speaker on (the same as the power button), and Stop is hidden,
+  since there is nothing to stop.
+
+---
+
 ## [1.7.0] — 2026-12-12  **Switch the speaker on and off from the app**
+
+Live 2026-12-12 (`59fb373`); the user saw the button and checked it on a phone screenshot.
 
 ### Added
 - A power button in the top-right corner of the player. When the speaker is on, it switches
