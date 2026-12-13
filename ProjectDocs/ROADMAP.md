@@ -44,6 +44,11 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
 - Lock-screen media controls on phones for the speakers (Media Session API). Done for
   *This phone* (1.8.0); for a speaker probably not feasible, since phones only show these
   controls while the page itself plays audio.
+- **iPhone lock-screen pause on *This phone*.** Reported 2026-12-13: after Pause on the
+  iPhone lock screen, the station disappears and Play starts something else on the phone.
+  Fine on the Samsung tablet. 1.9.1 tries a fix (keeps the lock-screen info unchanged while
+  paused); if the iPhone still loses it after 1.9.1 is live, look at it when there's time.
+  Not urgent (Farzad, 2026-12-13).
 - Link your own Spotify to the adapter (its previous owner's login was removed).
 - Group the two speakers (multiroom), if the firmware allows it across the tunnel.
 - **Speakers without a VPN (only if this ever becomes a product).** Asked 2026-11-05: could

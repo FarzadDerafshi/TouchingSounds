@@ -15,6 +15,15 @@ All notable changes to TouchingSounds are documented here.
   the lock-screen info only changes when the song or station does.
 - Play after a pause of under a minute resumes the same audio instead of reconnecting;
   after a longer pause it reconnects, to hear the radio as it is now.
+- On an Android tablet (tested: Samsung), the speaker menu said *This phone*. Android
+  tablets leave "Mobile" out of the browser's user agent, which the app now reads as a
+  tablet, with a 600 px short screen side as the backup check.
+
+### Tested on 1.9.0 (before this fix)
+- Samsung tablet: *This phone* plays with the screen off, and pause and play from the lock
+  screen work, with the song and title back after play. HLS stations not yet tried there.
+- iPhone: pausing from the lock screen still loses the station (the problem this release
+  targets). Not urgent; if it remains after 1.9.1, it stays on the roadmap under Later.
 
 ---
 

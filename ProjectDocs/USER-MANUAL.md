@@ -60,7 +60,7 @@ light/dark setting, the default), **light** (sun) and **dark** (moon).
 ## Player
 
 - **This phone:** in the speaker menu at the top, *This phone* makes the app play the radio
-  itself, without a speaker. Presets (the main speaker's), favorites, recent and search
+  itself, without a speaker (on a tablet it's called *This tablet*). Presets (the main speaker's), favorites, recent and search
   then play on the phone, and the lock screen shows the station, the song and play/pause.
   On iPhone use the phone's volume buttons. Every saved station plays, at home and away;
   the server passes on the ones a phone can't play directly. Pick a speaker again to stop

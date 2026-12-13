@@ -1122,8 +1122,12 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   // The song comes from the server (/api/song), and the lock screen shows it
   // (Media Session).
   const phoneMode = () => deviceId === PHONE;
+  // Android tablets leave "Mobile" out of the user agent; Samsung tablets
+  // say nothing else, so the short screen side (600+ px) is the backup.
   const PHONE_NAME = /iPad|Tablet/i.test(navigator.userAgent) ||
-    (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ? 'This tablet'
+    (/Android/.test(navigator.userAgent) && !/Mobile/.test(navigator.userAgent)) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ||
+    (window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) >= 600) ? 'This tablet'
     : window.matchMedia('(pointer: coarse)').matches ? 'This phone' : 'This computer';
   const phoneAudio = new Audio();
   phoneAudio.preload = 'none';
