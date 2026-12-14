@@ -36,6 +36,13 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
   playing or an alarm is near) per speaker, via the root shell (`reboot`) where
   `remote_services` is on; otherwise POWER standby isn't enough, so report it. Maybe also a
   health check that restarts when `/now_playing` gets slow.
+  **Again 2026-12-14** after 1 day 14 min up (10-15 s replies, app showed it offline; CPU
+  idle, memory normal). After that reboot the speaker took ~9 min to come back and its
+  clock was 2015: its NTP client (APServer) logged "Unable to resolve NTP Server" although
+  DNS worked from its shell, so it likely read an empty resolv.conf at boot and never
+  retried. Fixed by hand (`date -u -s <server UTC>`). So the restart job must check the
+  clock afterwards (`/clockTime` UTC below `_SANE_UTC`) and set it, or alarms and the
+  display go wrong.
 
 ## Later / ideas
 
