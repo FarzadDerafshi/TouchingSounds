@@ -6,6 +6,9 @@ All notable changes to TouchingSounds are documented here.
 
 ## [1.9.1] — 2026-12-13  **Pausing from the lock screen keeps the station there**
 
+Live 2026-12-13 (`df1b947`). The tablet label and the iPhone lock-screen pause haven't been
+re-tested on it yet.
+
 ### Fixed
 - Pausing *This phone* from the iPhone lock screen replaced the song and cover with the app
   icon, then the lock screen lost the station altogether, and its play button started

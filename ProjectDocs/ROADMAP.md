@@ -43,6 +43,10 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
   retried. Fixed by hand (`date -u -s <server UTC>`). So the restart job must check the
   clock afterwards (`/clockTime` UTC below `_SANE_UTC`) and set it, or alarms and the
   display go wrong.
+  On 2026-12-16 it was fine after 1 day 17 h up, so the hang doesn't come after a fixed
+  time. The 2026-12-14 shell `reboot` may itself have hung (the speaker answered nothing
+  for ~9 min, and Farzad was about to pull the plug), so the job also needs a fallback
+  and a report when the speaker doesn't come back.
 
 ## Later / ideas
 
