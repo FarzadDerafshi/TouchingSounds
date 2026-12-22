@@ -35,6 +35,7 @@ from pydantic import BaseModel, Field
 import app.alarm as alarm
 import app.bose as bose
 import app.library as library
+import app.maintenance as maintenance
 import app.marge as marge
 import app.sleep as sleep
 from app.bose import BoseError
@@ -434,6 +435,7 @@ async def remove(body: RemoveBody):
     if on_removed:
         on_removed(h)
     sleep.cancel(h)
+    maintenance.forget(h)
     for a in alarm.for_device(h):
         with contextlib.suppress(Exception):
             alarm.remove(h, a["id"])

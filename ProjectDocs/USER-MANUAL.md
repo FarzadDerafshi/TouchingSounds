@@ -46,11 +46,16 @@ first see the list; **Add a speaker** starts the search.
 
 Tip: give the speaker a fixed address in your router, so the server always finds it.
 
-**Change Wi-Fi** (in the speakers list) teaches an online speaker a further network. It
+**Restart** (speakers list → *Settings*): *Restart now* restarts a speaker that hangs, so you
+don't have to pull the plug; it takes a few minutes. *Restart every night* does it by itself
+at the time you pick. It waits while something is playing or an alarm is near, and skips the
+night if that lasts more than three hours. The result of the last restart is shown there.
+
+**Change Wi-Fi** (speakers list → *Settings*) teaches an online speaker a further network. It
 keeps its current one and joins whichever it reaches first, which is how you prepare it
 for a new router. A speaker can't forget a network; only a factory reset clears them.
 
-**Remove** takes a speaker out of the app with its alarms (not the first speaker). Tick
+**Remove from the app** (also in *Settings*) takes a speaker out of the app with its alarms (not the first speaker). Tick
 *Also put back its original settings* only when you're giving it away: it restarts
 and stops working with TouchingSounds.
 

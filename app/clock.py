@@ -41,6 +41,7 @@ _ENV_ZONE = os.getenv("TS_TIME_ZONE", "").strip()
 
 INTERVAL = 15 * 60     # seconds between checks
 _SANE_UTC = 1_600_000_000   # a speaker that hasn't synced its clock yet reports less
+DRIFT = 120            # seconds a speaker's UTC may be off before the server sets it
 
 router = APIRouter()
 _task: asyncio.Task | None = None
@@ -106,11 +107,46 @@ def speaker_offset(clock_time_xml: str) -> tuple[int, float] | None:
     return round((local - utc) / 900) * 15, utc
 
 
+def speaker_utc(clock_time_xml: str) -> float:
+    return float(ET.fromstring(clock_time_xml).get("utcTime") or 0)
+
+
+async def fix_time(h: str) -> str:
+    """
+    Set speaker `h`'s UTC clock from the server's if it's off by more than
+    DRIFT.  After a restart the SoundTouch 20 sometimes never syncs (its NTP
+    client found no DNS at boot and doesn't retry, 2026-12-14) and runs from
+    2015, which breaks alarms and the display.  Needs the root shell, so not
+    for speakers added through the wizard (`fresh`).
+    Returns "ok", "set", "no-shell" or "failed"; raises BoseError if the
+    speaker doesn't answer.
+    """
+    with bose.use_device(h):
+        if abs(speaker_utc(await bose.clock_time()) - time.time()) <= DRIFT:
+            return "ok"
+        if bose.device(h).fresh:
+            return "no-shell"
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        out = await bose._shell.exec(f"date -u -s '{now}'", timeout=8.0)
+        utc = speaker_utc(await bose.clock_time())
+        if abs(utc - time.time()) <= DRIFT:
+            log.info("Device %s: clock was wrong, set to %s UTC", h, now)
+            return "set"
+        log.warning("Device %s: setting the clock didn't take (%r)", h, out[:120])
+        return "failed"
+
+
 async def check(h: str) -> dict:
-    """Check one speaker's clock and correct its time zone if needed."""
+    """Check one speaker's clock: its UTC time (set if wrong), then its time zone."""
     want_zone = zone()
     result: dict = {"checked": time.time(), "zone": want_zone}
     try:
+        with bose.use_device(h):
+            t = await fix_time(h)
+            if t == "set":
+                result["time_set"] = True
+            elif t != "ok":
+                return result | {"state": "wrong-time" if t == "no-shell" else "time-failed"}
         if not want_zone:
             return result | {"state": "no-zone"}
         with bose.use_device(h):
@@ -141,13 +177,13 @@ def _utc(minutes: int) -> str:
     return f"UTC{'-' if minutes < 0 else '+'}{m // 60}" + (f":{m % 60:02d}" if m % 60 else "")
 
 
-async def _check_and_keep(h: str) -> None:
+async def check_and_keep(h: str) -> None:
     r = await check(h)
     _status[h] = r
 
 
 async def check_all() -> None:
-    await asyncio.gather(*(_check_and_keep(d.host) for d in list(bose.DEVICES)))
+    await asyncio.gather(*(check_and_keep(d.host) for d in list(bose.DEVICES)))
 
 
 async def _loop() -> None:
@@ -175,7 +211,7 @@ async def stop_all() -> None:
 
 def on_added(h: str) -> None:
     """A speaker was just added: set its clock right away."""
-    asyncio.create_task(_check_and_keep(h))
+    asyncio.create_task(check_and_keep(h))
 
 
 # ── API ──────────────────────────────────────────────────────────────────────

@@ -1,3 +1,3 @@
 """Product version, shown in the UI footer and at /api/version (see CHANGELOG.md)."""
 
-VERSION = "1.9.1"
+VERSION = "1.10.0"

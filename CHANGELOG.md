@@ -4,6 +4,30 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.10.0] — 2026-12-22  **Restart a speaker from the app, or every night**
+
+Not live yet. Tested against a simulated speaker only, not on a real one.
+
+### Added
+- Speakers list → **Settings** on a speaker: *Restart every night* (off by default, per
+  speaker, 04:00 unless changed) and *Restart now*. For the SoundTouch 20's hangs of
+  2026-12-13 and 2026-12-14, which so far needed the plug pulled.
+- The nightly restart waits while the speaker plays, a sleep timer runs or an alarm is
+  within 30 minutes, retrying every 20 minutes for 3 hours, then skips that night. A
+  speaker that answers very slowly counts as hung and is restarted anyway.
+- If the first restart command doesn't work, two others are tried. The app shows how the
+  last restart went, including when the speaker didn't come back.
+
+### Changed
+- *Change Wi-Fi* and *Remove* moved from the speakers list to the speaker's Settings.
+
+### Fixed
+- A speaker whose clock is more than 2 minutes off (it can boot into 2015) is set from the
+  server's clock, after a restart and at every 15-minute clock check. Needs the root shell,
+  so not on speakers added with the wizard, such as the Link Adapter.
+
+---
+
 ## [1.9.1] — 2026-12-13  **Pausing from the lock screen keeps the station there**
 
 Live 2026-12-13 (`df1b947`). The tablet label and the iPhone lock-screen pause haven't been

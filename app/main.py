@@ -15,6 +15,7 @@ import app.alarm as alarm
 import app.bose as bose
 import app.clock as clock
 import app.library as library
+import app.maintenance as maintenance
 import app.marge as marge
 import app.setup as setup
 import app.sleep as sleep
@@ -89,6 +90,7 @@ async def lifespan(_: FastAPI):
     setup_task = asyncio.create_task(setup_all())
     alarm.start()
     clock.start()
+    maintenance.start()
     for d in bose.DEVICES:
         _start_listener(d.host)
     # Speakers added or removed in the app (app/setup.py)
@@ -105,6 +107,7 @@ async def lifespan(_: FastAPI):
         await sleep.stop_all()
         await alarm.stop_all()
         await clock.stop_all()
+        await maintenance.stop_all()
         await bose.close_shells()
         log.info("Background tasks stopped")
 
@@ -174,6 +177,11 @@ class AlarmBody(BaseModel):
     volume: int | None = None
     enabled: bool | None = None
     tz: str | None = None            # IANA zone of the phone, e.g. "Europe/Istanbul"
+
+class MaintenanceBody(BaseModel):
+    enabled: bool | None = None
+    time: str | None = None          # "HH:MM", in tz
+    tz: str | None = None
 
 class PlayUrlBody(BaseModel):
     url: str
@@ -288,6 +296,27 @@ async def test_alarm(alarm_id: str):
         return alarm.test(bose.host(), alarm_id)
     except KeyError:
         raise HTTPException(404, detail="No such alarm")
+
+
+# ── Restart (per device, see app/maintenance.py) ──────────────────────────────
+
+@api.get("/api/maintenance")
+async def get_maintenance():
+    return maintenance.view(bose.host())
+
+
+@api.put("/api/maintenance")
+async def set_maintenance(body: MaintenanceBody):
+    try:
+        return maintenance.update(bose.host(), body.model_dump(exclude_none=True))
+    except ValueError as e:
+        raise HTTPException(400, detail=str(e))
+
+
+@api.post("/api/maintenance/restart")
+async def restart_speaker():
+    """Restart the speaker now; poll GET /api/maintenance for how it goes."""
+    return maintenance.restart_now(bose.host())
 
 
 @api.post("/api/power")

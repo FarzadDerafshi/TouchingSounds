@@ -24,7 +24,9 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
 - **Clear a preset slot** from the app. Not done yet because the firmware's remove-preset
   call hasn't been verified on this speaker; slots can be overwritten meanwhile.
 
-- **Nightly maintenance restart of the speakers** (Farzad, 2026-12-13). On 2026-12-13 the
+- **Try the 1.10.0 restart on the home SoundTouch 20**: *Restart now* once, then turn on
+  *Restart every night*. Built 2026-12-22, tested on a simulated speaker only. Possible next
+  step: restart by itself when the speaker gets slow, day or night. Background: on 2026-12-13 the
   home SoundTouch 20 stopped playing anything after 1.5 days up: it took 3-9 s per API
   call, its Spotify library logged "SpPumpEvents() is called too slowly" every 5 s, and
   stations showed their picture for a few seconds, then "service not available". Server,
@@ -32,10 +34,6 @@ _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Depar
   A reboot over its root shell fixed it (0.12 s replies). Not the cause: the log's
   "Failed connect call for 127.0.0.1:30034 / 40087" errors (~10/s) also appear right after
   a fresh boot, so they're normal on this firmware (likely the dead Alexa/voice service).
-  Plan: a scheduled restart (e.g. 04:00 local, configurable, skipped if something is
-  playing or an alarm is near) per speaker, via the root shell (`reboot`) where
-  `remote_services` is on; otherwise POWER standby isn't enough, so report it. Maybe also a
-  health check that restarts when `/now_playing` gets slow.
   **Again 2026-12-14** after 1 day 14 min up (10-15 s replies, app showed it offline; CPU
   idle, memory normal). After that reboot the speaker took ~9 min to come back and its
   clock was 2015: its NTP client (APServer) logged "Unable to resolve NTP Server" although
