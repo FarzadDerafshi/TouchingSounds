@@ -4,6 +4,24 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.11.0] — 2026-12-22  **Radio when you arrive, off when you leave**
+
+Not live yet. Tested against a simulated speaker only; the Home Assistant side isn't set up yet.
+
+### Added
+- Speaker *Settings*, both off by default: *Play when I arrive* (that speaker's last radio
+  station, quiet start, volume, quiet hours, backup station) and *Switch off when I leave*
+  (after 10 minutes; at home only once the last person has left). *Try it* plays as if you
+  had arrived. The outcome of the last arrival or departure is shown there.
+- `POST /api/presence` (LAN only), where Home Assistant reports your whereabouts. Setup:
+  [HOME-ASSISTANT.md](ProjectDocs/HOME-ASSISTANT.md).
+
+### Changed
+- Switching a speaker to standby in the app always cancels its sleep timer, also when it was
+  in standby already.
+
+---
+
 ## [1.10.0] — 2026-12-22  **Restart a speaker from the app, or every night**
 
 Not live yet. Tested against a simulated speaker only, not on a real one.

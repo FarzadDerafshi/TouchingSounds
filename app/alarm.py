@@ -126,7 +126,7 @@ async def _playing(timeout: float) -> bool:
     return False
 
 
-def _backups(h: str, url: str) -> list[dict]:
+def backups(h: str, url: str) -> list[dict]:
     """The device's preset stations other than `url`, as a fallback when the alarm's won't play."""
     out, seen = [], {url}
     presets = marge.presets(h)
@@ -149,16 +149,20 @@ def _result(a: dict, ok: bool, msg: str, at: float) -> None:
     a["last"] = {"at": round(at), "ok": ok, "msg": msg}
 
 
-async def _ring(a: dict, at: float) -> None:
+async def ring(a: dict, at: float) -> None:
+    """Play alarm `a` now; the outcome goes to a["last"].  Also used by arrival.py,
+    which adds its own `backup` stations and `ramp` seconds."""
     h = a["device"]
     st = a["station"]
     target = max(1, min(100, int(a.get("volume", 25))))
+    ramp = a.get("ramp", RAMP)
     with bose.use_device(h):
         try:
             # Quiet first, so neither the last volume nor the new station blasts.
             await bose.set_volume(min(START_VOLUME, target))
             played = None
-            for cand in [st, *_backups(h, st["url"])][:3]:
+            extra = [b for b in a.get("backup", []) if b["url"] != st["url"]]
+            for cand in [st, *extra, *backups(h, st["url"])][:3]:
                 try:
                     await bose.play_stream(cand["url"], cand["name"], cand.get("favicon", ""))
                 except bose.BoseError as exc:
@@ -177,7 +181,7 @@ async def _ring(a: dict, at: float) -> None:
             log.info("Alarm %s on %s: playing %s", a["id"], h, played["name"])
             vol = min(START_VOLUME, target)
             for i in range(1, RAMP_STEPS + 1):
-                await asyncio.sleep(RAMP / RAMP_STEPS)
+                await asyncio.sleep(ramp / RAMP_STEPS)
                 src, play = await _status()
                 if src != "LOCAL_INTERNET_RADIO" or play not in ("PLAY_STATE", "BUFFERING_STATE"):
                     break          # stopped, switched off or to something else: leave it be
@@ -198,7 +202,7 @@ async def _ring(a: dict, at: float) -> None:
 def _fire(a: dict, at: float) -> None:
     if a["id"] in _running:
         return
-    _running[a["id"]] = asyncio.create_task(_ring(a, at))
+    _running[a["id"]] = asyncio.create_task(ring(a, at))
 
 
 async def _loop() -> None:

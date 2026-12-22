@@ -5,17 +5,14 @@
 _Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Department
 `ProjectDocs/SESSION-RULES.md`). Move each item into Next / Later when you take it on._
 
-- **2026-12-12: Start the radio automatically when Farzad arrives home or at the office.**
-  When he comes into the house or the office, the speaker that is available there turns on and
-  plays a default radio station, or the station that was playing last. Idea: use Home Assistant
-  for the "arrived" part (it already runs on the office server and knows home/away from the
-  family's phones; it is LAN/VPN only). To discuss with Farzad before building: whether it's
-  feasible and how (e.g. a Home Assistant automation calling the app's API or the SoundTouch
-  speaker directly; how the office is detected; default station vs. last played; quiet hours;
-  not starting when someone is already home).
+_Empty._
 
 ## Next
 
+- **Set up and try 1.11.0 (arriving and leaving)**, home and office: the Home Assistant side
+  ([HOME-ASSISTANT.md](HOME-ASSISTANT.md)), then real arrivals. Known: the iPhone reported leaving
+  home 10-15 min late on 2026-12-21, so switching off can take 20-25 min. If that annoys, add
+  Wi-Fi as a second signal. Later: also start for other people.
 - **Remote deploys from the dev PC.** Releases can be started from Telegram `/release`
   since 2026-10-20, but a Claude Code session still can't start one or read the server's
   logs. OpenSSH Server on the Office Server (key login only) would allow that.

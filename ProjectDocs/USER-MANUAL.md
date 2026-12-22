@@ -51,6 +51,13 @@ don't have to pull the plug; it takes a few minutes. *Restart every night* does 
 at the time you pick. It waits while something is playing or an alarm is near, and skips the
 night if that lasts more than three hours. The result of the last restart is shown there.
 
+**Play when I arrive** and **Switch off when I leave** (also in *Settings*, per speaker) follow
+your phone's position from Home Assistant, which has to be set up once
+([HOME-ASSISTANT.md](HOME-ASSISTANT.md)). Arriving plays the speaker's last radio station,
+starting quietly; not in the quiet hours, after less than 30 minutes away, when it's already
+playing, or at home when somebody is there already. Leaving switches the speaker off after 10
+minutes; at home, only once everybody has left. *Try it* shows what arriving does.
+
 **Change Wi-Fi** (speakers list → *Settings*) teaches an online speaker a further network. It
 keeps its current one and joins whichever it reaches first, which is how you prepare it
 for a new router. A speaker can't forget a network; only a factory reset clears them.

@@ -672,7 +672,10 @@ button.wz-row:hover { background: var(--surface-hover); }
 .wz-tag { font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 4px 8px; border-radius: 100px; background: oklch(74% 0.16 148 / .18); color: var(--green); flex-shrink: 0; }
 .wz-tag.warn { background: var(--accent-soft); color: var(--accent-hi); }
 .wz-mini { font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 100px; background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0; }
-#mt { display: flex; flex-direction: column; gap: 12px; }
+#mt, #ar { display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+#ar .wz-mini { font-size: 16px; color: var(--text); max-width: 170px; }
+#ar-volume { width: 84px; text-align: center; }
+.ar-times { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
 #mt-time { font-size: 16px; color: var(--text); }
 .wz-mini:hover { background: var(--surface-hover); }
 .wz-mini.danger { color: var(--heart); }
@@ -2452,6 +2455,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
         <h2>${esc(d.name)}</h2>
         <div id="mt"><div class="wz-card wz-row"><span class="wz-spin" aria-hidden="true"></span>
           <div class="grow"><div class="t">Loading…</div></div></div></div>
+        <div id="ar"></div>
         <div class="wz-actions">
           ${d.online ? `<button class="wz-btn ghost" onclick="wz.changeWifi('${esc(host)}')">Change Wi-Fi</button>` : ''}
           ${d.primary ? '' : `<button class="wz-btn ghost" style="color:var(--heart)" onclick="wz.go('remove', '${esc(host)}')">Remove from the app</button>`}
@@ -2496,7 +2500,65 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
         };
       };
       $('mt').dataset.host = host;
-      this.every(4000, async () => draw(await call('GET', url, null, true)));
+      $('ar').dataset.host = host;
+      this.every(4000, async () => {
+        const [m, a] = await Promise.all([call('GET', url, null, true),
+          call('GET', '/api/arrival?device=' + encodeURIComponent(host), null, true)]);
+        draw(m);
+        if (a) this.drawArrival(host, a);
+      });
+    },
+
+    // ── Arriving and leaving (app/arrival.py) ──
+    drawArrival(host, a, force = false) {
+      const box = $('ar');
+      if (this.current() !== 'speaker' || !box || box.dataset.host !== host) return;
+      // Redraw only on changes, and never under a field in use (report time aside).
+      const p = a.presence;
+      const key = JSON.stringify({ ...a, presence: p && [p.place, p.ok] });
+      if (!force && (key === box.dataset.key || /^(INPUT|SELECT)$/.test(document.activeElement?.tagName) && box.contains(document.activeElement))) return;
+      box.dataset.key = key;
+      const sw = (id, title, sub, on) => `<div class="wz-row"><div class="grow"><div class="t">${title}</div>
+        <div class="s wrap">${sub}</div></div>
+        <label class="switch"><input type="checkbox" id="${id}" aria-label="${title}" ${on ? 'checked' : ''}><span></span></label></div>`;
+      const row = (title, sub, field) => `<div class="wz-row"><div class="grow"><div class="t">${title}</div>
+        ${sub ? `<div class="s wrap">${sub}</div>` : ''}</div>${field}</div>`;
+      const opt = (v, t, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`;
+      const place = a.place === 'home' ? 'home' : 'the office';
+      const cur = a.station ? a.station.url : '';
+      const stations = favorites.filter(f => f.url !== cur);
+      const on = a.on_arrive || a.off_leave;
+      const where = !p ? 'Home Assistant hasn\'t reported where you are yet, so nothing happens by itself.'
+        : !p.ok ? `Home Assistant stopped reporting where you are (last: ${whenText(p.at)}).`
+        : `Home Assistant says you're ${p.place === 'home' ? 'at home' : p.place === 'not_home' ? 'away' : 'at: ' + esc(p.place)}.`;
+      box.innerHTML = `
+        <div class="wz-card wz-list">
+          ${sw('ar-on', 'Play when I arrive', 'The last station, starting quietly', a.on_arrive)}
+          ${sw('ar-off', 'Switch off when I leave', a.place === 'home' ? `${a.leave_after} minutes after the last person leaves` : `${a.leave_after} minutes after you leave`, a.off_leave)}
+          ${on ? row('This speaker is at', '', `<select id="ar-place" class="wz-mini" aria-label="Place">${opt('home', 'Home', a.place)}${opt('office', 'Office', a.place)}</select>`) : ''}
+          ${a.on_arrive ? row('Volume', '', `<input type="number" id="ar-volume" class="wz-mini" min="1" max="100" inputmode="numeric" value="${a.volume}" aria-label="Volume">`)
+            + row('Not between', 'Quiet hours', `<span class="ar-times"><input type="time" id="ar-quiet_from" class="wz-mini" value="${esc(a.quiet_from)}" aria-label="Quiet from"><input type="time" id="ar-quiet_to" class="wz-mini" value="${esc(a.quiet_to)}" aria-label="Quiet until"></span>`)
+            + row('Backup station', 'If the last one won\'t play', `<select id="ar-station" class="wz-mini" aria-label="Backup station">${opt('', 'Presets', cur)}${a.station ? opt(cur, a.station.name, cur) : ''}${stations.map(f => opt(f.url, f.name, cur)).join('')}</select>`) : ''}
+        </div>
+        ${on ? `<div class="wz-info ${p && p.ok ? 'ok' : 'danger'}">${p && p.ok ? WZ_I.check : WZ_I.warn}<span>${where}</span></div>` : ''}
+        ${a.last ? `<div class="wz-info ${a.last.ok ? 'ok' : 'danger'}">${a.last.ok ? WZ_I.check : WZ_I.warn}<span>${whenText(a.last.at)}: ${esc(a.last.msg)}</span></div>` : ''}
+        ${a.on_arrive ? `<button class="wz-btn ghost" id="ar-test" ${a.running ? 'disabled' : ''}>${a.running ? 'Starting…' : 'Try it: play as if I arrived'}</button>` : ''}`;
+      const q = '?device=' + encodeURIComponent(host);
+      const save = async body => this.drawArrival(host, await call('PUT', '/api/arrival' + q, { ...body, tz: TZ }) || a, true);
+      $('ar-on').onchange = e => save({ on_arrive: e.target.checked });
+      $('ar-off').onchange = e => save({ off_leave: e.target.checked });
+      const on_ = (id, ev, fn) => { const el = $('ar-' + id); if (el) el[ev] = () => fn(el.value); };
+      on_('place', 'onchange', v => save({ place: v }));
+      on_('station', 'onchange', v => {
+        const f = favorites.find(x => x.url === v);
+        save({ station: f ? { name: f.name, url: f.url, favicon: f.favicon } : {} });
+      });
+      on_('volume', 'onblur', v => { if (+v && +v !== a.volume) save({ volume: Math.round(+v) }); });
+      for (const k of ['quiet_from', 'quiet_to']) on_(k, 'onblur', v => { if (v && v !== a[k]) save({ [k]: v }); });
+      on_('test', 'onclick', async () => {
+        const r = await call('POST', '/api/arrival/test' + q);
+        if (r) this.drawArrival(host, r, true);
+      });
     },
 
     current() { return (this.stack[this.stack.length - 1] || [])[0]; },

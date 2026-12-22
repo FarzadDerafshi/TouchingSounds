@@ -33,6 +33,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 import app.alarm as alarm
+import app.arrival as arrival
 import app.bose as bose
 import app.library as library
 import app.maintenance as maintenance
@@ -436,6 +437,7 @@ async def remove(body: RemoveBody):
         on_removed(h)
     sleep.cancel(h)
     maintenance.forget(h)
+    arrival.forget(h)
     for a in alarm.for_device(h):
         with contextlib.suppress(Exception):
             alarm.remove(h, a["id"])

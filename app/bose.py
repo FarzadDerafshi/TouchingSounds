@@ -276,6 +276,29 @@ async def sources() -> str:
 async def presets() -> str:
     return await _get("/presets")
 
+async def recents() -> str:
+    return await _get("/recents")
+
+async def set_power(on: bool) -> str:
+    """Switch the speaker on or to standby; returns its source afterwards.
+
+    The firmware only has a POWER toggle key, so it is sent only when the
+    speaker isn't in the wanted state already: two quick taps, or a tap from a
+    second phone, can't flip it back.
+    """
+    async def _src() -> str:
+        return ET.fromstring(await now_playing()).get("source", "")
+    src = await _src()
+    if (src == "STANDBY") == on:
+        log.info("power -> %s", "on" if on else "standby")
+        await key("POWER")
+        for _ in range(8):           # usually changes within a second
+            await asyncio.sleep(0.5)
+            src = await _src()
+            if (src == "STANDBY") != on:
+                break
+    return src
+
 async def key(name: str) -> None:
     for state in ("press", "release"):
         await _post("/key", f'<key state="{state}" sender="Gabbo">{name}</key>')

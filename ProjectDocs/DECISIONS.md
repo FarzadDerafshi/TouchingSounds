@@ -5,6 +5,20 @@ Why things are built the way they are, not what they do (that's
 
 ---
 
+## 2026-12-22 — Home Assistant reports the position, TouchingSounds decides
+
+**Problem:** the radio should start when Farzad arrives and stop after he leaves, at two places.
+
+**Decision:** one Home Assistant automation posts his position and whether others are home to
+`/api/presence`, on changes and every 5 minutes. All rules and settings are in `arrival.py`.
+
+**Why:** the settings stay in the app, per speaker, next to the alarm code that already knows how
+to start a station quietly with backups. Asking Home Assistant instead would have needed a
+login token with full access to it on our side. The repeat makes a lost report harmless, and a
+gap of over 20 minutes never starts a speaker, since the arrival may be hours old.
+
+---
+
 ## 2026-12-13 — The phone's re-stream (`/api/listen`) serves saved stations only
 
 **Problem:** *This phone* (1.8) needs the server to pass on `http://` stations (a secure

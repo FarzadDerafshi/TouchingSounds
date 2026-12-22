@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import app.alarm as alarm
+import app.arrival as arrival
 import app.bose as bose
 import app.clock as clock
 import app.library as library
@@ -91,6 +92,7 @@ async def lifespan(_: FastAPI):
     alarm.start()
     clock.start()
     maintenance.start()
+    arrival.start()
     for d in bose.DEVICES:
         _start_listener(d.host)
     # Speakers added or removed in the app (app/setup.py)
@@ -108,6 +110,7 @@ async def lifespan(_: FastAPI):
         await alarm.stop_all()
         await clock.stop_all()
         await maintenance.stop_all()
+        await arrival.stop_all()
         await bose.close_shells()
         log.info("Background tasks stopped")
 
@@ -117,6 +120,7 @@ api.include_router(marge.router)
 api.include_router(library.router)
 api.include_router(setup.router)
 api.include_router(clock.router)
+api.include_router(arrival.router)
 
 
 # ── Public access (Cloudflare tunnel) ────────────────────────────────────────
@@ -127,7 +131,7 @@ api.include_router(clock.router)
 # web app; the speaker-facing cloud stand-ins (marge, BMX, relay) and the
 # diagnostics, which run shell commands on the speaker, stay LAN-only.
 
-_LAN_ONLY_PREFIXES = ("/marge", "/bmx", "/relay", "/api/diagnose", "/api/test", "/docs",
+_LAN_ONLY_PREFIXES = ("/marge", "/bmx", "/relay", "/api/diagnose", "/api/test", "/api/presence", "/docs",
                       "/redoc", "/openapi.json")
 
 
@@ -322,25 +326,11 @@ async def restart_speaker():
 @api.post("/api/power")
 async def set_power(body: PowerBody):
     """Switch the speaker on (it resumes its last source) or to standby.
-
-    The firmware only has a POWER toggle key, so it is sent only when the
-    speaker isn't in the wanted state already: two quick taps, or a tap from a
-    second phone, can't flip it back.  Switching off also cancels a sleep timer.
-    """
-    async def _src() -> str:
-        return ET.fromstring(await bose.now_playing()).get("source", "")
+    Switching off also cancels a sleep timer."""
+    if not body.on:
+        sleep.cancel(bose.host())
     try:
-        src = await _src()
-        if (src == "STANDBY") == body.on:
-            log.info("power -> %s", "on" if body.on else "standby")
-            if not body.on:
-                sleep.cancel(bose.host())
-            await bose.key("POWER")
-            for _ in range(8):           # usually changes within a second
-                await asyncio.sleep(0.5)
-                src = await _src()
-                if (src == "STANDBY") != body.on:
-                    break
+        src = await bose.set_power(body.on)
     except (BoseError, Exception) as e:
         raise _502(e)
     return {"on": src != "STANDBY", "source": src}
