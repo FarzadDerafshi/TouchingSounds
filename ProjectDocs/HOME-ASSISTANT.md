@@ -25,7 +25,8 @@ rest_command:
 ## 2. The automation
 
 Settings → Automations → Create → ⋮ → *Edit in YAML*. Replace `person.you` (three places) and
-`person.partner` with your own; add a line for every other person.
+`person.partner` with your own; add a line for every other person. Don't miss the one in the
+`rejectattr` line: otherwise you count as one of the others yourself.
 
 ```yaml
 alias: "TouchingSounds: report where I am"

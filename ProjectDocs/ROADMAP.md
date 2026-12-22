@@ -9,8 +9,8 @@ _Empty._
 
 ## Next
 
-- **Set up and try 1.11.0 (arriving and leaving)**, home and office: the Home Assistant side
-  ([HOME-ASSISTANT.md](HOME-ASSISTANT.md)), then real arrivals. Known: the iPhone reported leaving
+- **Try 1.11.0 (arriving and leaving) with real arrivals**, home and office. Live, and Home
+  Assistant reports since 2026-12-22 ([HOME-ASSISTANT.md](HOME-ASSISTANT.md)). Known: the iPhone reported leaving
   home 10-15 min late on 2026-12-21, so switching off can take 20-25 min. If that annoys, add
   Wi-Fi as a second signal. Later: also start for other people.
 - **Remote deploys from the dev PC.** Releases can be started from Telegram `/release`
@@ -21,8 +21,8 @@ _Empty._
 - **Clear a preset slot** from the app. Not done yet because the firmware's remove-preset
   call hasn't been verified on this speaker; slots can be overwritten meanwhile.
 
-- **Try the 1.10.0 restart on the home SoundTouch 20**: *Restart now* once, then turn on
-  *Restart every night*. Built 2026-12-22, tested on a simulated speaker only. Possible next
+- **Watch the nightly restart on the home SoundTouch 20** (1.10.0). *Restart now* worked on
+  2026-12-22 (128 s) and *Restart every night* is on, 04:00. Possible next
   step: restart by itself when the speaker gets slow, day or night. Background: on 2026-12-13 the
   home SoundTouch 20 stopped playing anything after 1.5 days up: it took 3-9 s per API
   call, its Spotify library logged "SpPumpEvents() is called too slowly" every 5 s, and

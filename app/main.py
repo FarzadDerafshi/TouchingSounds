@@ -139,11 +139,13 @@ _LAN_ONLY_PREFIXES = ("/marge", "/bmx", "/relay", "/api/diagnose", "/api/test", 
 #
 # The web app names the speaker it means in an X-TS-Device header (its host,
 # as listed by /api/devices); everything the request does then talks to that
-# device.  Without the header: the primary device.
+# device.  A ?device= in the address wins over the header: the Settings screen
+# names the speaker it shows, which needn't be the selected one.  Neither: the
+# primary device.
 
 @api.middleware("http")
 async def select_device(request: Request, call_next):
-    h = request.headers.get("x-ts-device") or request.query_params.get("device")
+    h = request.query_params.get("device") or request.headers.get("x-ts-device")
     if not h:
         return await call_next(request)
     if not bose.is_known_host(h):

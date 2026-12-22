@@ -4,9 +4,20 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.11.1] — 2026-12-22  **Settings changed the wrong speaker**
+
+Not live yet.
+
+### Fixed
+- A speaker's *Settings* showed and changed the speaker selected on the main screen instead of
+  the one opened, including *Restart now* and *Try it*. After updating, check both speakers'
+  settings once.
+
+---
+
 ## [1.11.0] — 2026-12-22  **Radio when you arrive, off when you leave**
 
-Not live yet. Tested against a simulated speaker only; the Home Assistant side isn't set up yet.
+Live since 2026-12-22. Home Assistant's reports arrive; no real arrival or departure seen yet.
 
 ### Added
 - Speaker *Settings*: a *Location*, chosen from Home Assistant's zones (Home, Office…). A speaker
@@ -25,7 +36,8 @@ Not live yet. Tested against a simulated speaker only; the Home Assistant side i
 
 ## [1.10.0] — 2026-12-22  **Restart a speaker from the app, or every night**
 
-Not live yet. Tested against a simulated speaker only, not on a real one.
+Live since 2026-12-22. *Restart now* worked on the home SoundTouch 20 (128 s, clock right
+afterwards); no nightly restart seen yet.
 
 ### Added
 - Speakers list → **Settings** on a speaker: *Restart every night* (off by default, per
