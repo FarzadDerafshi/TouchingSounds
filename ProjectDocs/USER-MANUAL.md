@@ -53,10 +53,12 @@ night if that lasts more than three hours. The result of the last restart is sho
 
 **Play when I arrive** and **Switch off when I leave** (also in *Settings*, per speaker) follow
 your phone's position from Home Assistant, which has to be set up once
-([HOME-ASSISTANT.md](HOME-ASSISTANT.md)). Arriving plays the speaker's last radio station,
+([HOME-ASSISTANT.md](HOME-ASSISTANT.md)). First choose the speaker's **Location**, e.g. Home or
+Office: a speaker only follows its own location, so arriving at the office never starts the one at
+home. Arriving plays the speaker's last radio station,
 starting quietly; not in the quiet hours, after less than 30 minutes away, when it's already
-playing, or at home when somebody is there already. Leaving switches the speaker off after 10
-minutes; at home, only once everybody has left. *Try it* shows what arriving does.
+playing, or when somebody is there already. Leaving switches the speaker off after 10
+minutes, once everybody has left that place. *Try it* shows what arriving does.
 
 **Change Wi-Fi** (speakers list → *Settings*) teaches an online speaker a further network. It
 keeps its current one and joins whichever it reaches first, which is how you prepare it

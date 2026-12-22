@@ -9,7 +9,7 @@ Why things are built the way they are, not what they do (that's
 
 **Problem:** the radio should start when Farzad arrives and stop after he leaves, at two places.
 
-**Decision:** one Home Assistant automation posts his position and whether others are home to
+**Decision:** one Home Assistant automation posts his position, the other people's and the zones' names to
 `/api/presence`, on changes and every 5 minutes. All rules and settings are in `arrival.py`.
 
 **Why:** the settings stay in the app, per speaker, next to the alarm code that already knows how

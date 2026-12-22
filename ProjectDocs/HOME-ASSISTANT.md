@@ -5,7 +5,8 @@ Home Assistant holds no rules, and TouchingSounds needs no Home Assistant login.
 
 ## What you need
 - Your phone in the Home Assistant app, with location set to *Always*, linked to your person.
-- A zone called **Office** (*Home* exists already), if a speaker is there.
+- A zone for each place with a speaker, e.g. **Office** (*Home* exists already). The zones' names
+  become the choices for a speaker's *Location* in TouchingSounds.
 
 ## 1. `configuration.yaml`
 
@@ -18,7 +19,7 @@ rest_command:
     url: "http://192.168.1.10:8000/api/presence"
     method: post
     content_type: "application/json"
-    payload: '{{ {"place": place, "others_home": others_home | bool} | to_json }}'
+    payload: '{{ {"place": place, "others": others, "zones": zones} | to_json }}'
 ```
 
 ## 2. The automation
@@ -41,9 +42,10 @@ actions:
   - action: rest_command.touchingsounds_presence
     data:
       place: "{{ states('person.you') }}"
-      others_home: >-
+      others: >-
         {{ states.person | rejectattr('entity_id', 'eq', 'person.you')
-           | selectattr('state', 'eq', 'home') | list | count > 0 }}
+           | map(attribute='state') | list }}
+      zones: "{{ states.zone | map(attribute='name') | list }}"
 ```
 
 The five-minute repeat matters: it catches a report that got lost, and after 20 minutes
@@ -51,6 +53,6 @@ without one the app says Home Assistant stopped reporting.
 
 ## 3. Check
 Run the automation once (⋮ → *Run actions*). In TouchingSounds, speakers list → *Settings*,
-with one of the two switches on, it should say where Home Assistant thinks you are.
+choose the speaker's location and turn on one of the switches; it should say where Home Assistant thinks you are.
 
 `/api/presence` only answers on the local network, not through Cloudflare.

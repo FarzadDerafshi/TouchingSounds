@@ -2,21 +2,22 @@
 arrival.py — play when you arrive, switch off when you leave (1.11).
 
 Home Assistant knows where the owner's phone is; it reports that here
-(POST /api/presence {place, others_home}, LAN only) on every change and every
+(POST /api/presence {place, others, zones}, LAN only) on every change and every
 few minutes.  It decides nothing: all rules are here, per speaker, and the
 app needs no Home Assistant login.  See ProjectDocs/HOME-ASSISTANT.md.
 
-Each speaker is at a place ("home" or "office").  Both switches are off by default.
+Each speaker has a location, one of Home Assistant's zones, and follows only
+that one: arriving at the office never touches the speaker at home.  Without a
+location nothing can be switched on.  Both switches are off by default.
 
 Arriving (the owner only): the speaker's last radio station starts quietly
 and rises to the set volume, with a fixed station and then the presets as
 backup.  Not when the owner was away for less than AWAY_MIN (a phone that
 loses its position for a moment), in the quiet hours, when somebody else was
-home already, or when the speaker is playing.
+there already, or when the speaker is playing.
 
 Leaving: the speaker goes to standby once the place has been empty for
-`leave_after` minutes.  Home is empty when nobody Home Assistant tracks is
-there; the office when the owner is gone.  Once per departure, so a speaker
+`leave_after` minutes: nobody Home Assistant tracks is there any more.  Once per departure, so a speaker
 started from afar later on stays on.
 
 A report after a gap longer than STALE (server or Home Assistant was down)
@@ -49,21 +50,21 @@ router = APIRouter()
 
 _FILE = os.path.join(os.getenv("TS_DATA_DIR", "data"), "arrival.json")
 
-PLACES = ("home", "office")
+DEFAULT_ZONES = ["Home", "Office"]    # offered until Home Assistant sends its own
 AWAY_MIN = 30 * 60       # shorter absences don't count as arriving
-TOGETHER = 10 * 60       # others home for less than this arrived with the owner
+TOGETHER = 10 * 60       # others there for less than this arrived with the owner
 STALE = 20 * 60          # reports come every 5 minutes; a longer gap is an outage
 TICK = 15
 TRIES = 5                # a speaker that doesn't answer (VPN, restarting)
 TRY_GAP = 30
 RAMP = 30                # seconds from quiet to the set volume
 
-_DEFAULTS = {"on_arrive": False, "off_leave": False, "place": "home", "volume": 20,
+_DEFAULTS = {"on_arrive": False, "off_leave": False, "place": "", "volume": 20,
              "leave_after": 10, "quiet_from": "23:00", "quiet_to": "08:00", "tz": "",
              "station": None, "last": None}
 
-_presence: dict = {}                    # {place, others, others_since, at}
-_places: dict[str, dict] = {}           # place → {left, empty, done: [hosts switched off]}
+_presence: dict = {}                    # {place, zones, at}
+_places: dict[str, dict] = {}           # place → {left, empty, others_since, done: [hosts switched off]}
 _speakers: dict[str, dict] = {}
 _running: dict[str, asyncio.Task] = {}  # host → arriving or leaving
 _task: asyncio.Task | None = None
@@ -80,8 +81,6 @@ def _load() -> None:
     for target, key in ((_presence, "presence"), (_places, "places"), (_speakers, "speakers")):
         target.clear()
         target.update(data.get(key) or {})
-    for p in PLACES:
-        _places.setdefault(p, {"left": None, "empty": None, "done": []})
 
 
 def _save() -> None:
@@ -105,26 +104,31 @@ def _result(h: str, ok: bool, msg: str) -> None:
 
 # ── Where the owner is ───────────────────────────────────────────────────────
 
-def report(place: str, others: bool) -> None:
+def report(place: str, others: list[str], zones: list[str]) -> None:
+    """The owner is at `place`, the other people at `others`; `zones` are all places' names."""
     now = time.time()
     prev = dict(_presence)
-    first = not prev
-    stale = first or now - prev["at"] > STALE
-    since = (prev.get("others_since") or now) if others and prev.get("others") else now
-    _presence.update(place=place, others=others, others_since=since if others else None, at=now)
+    stale = not prev or now - prev["at"] > STALE
+    _presence.update(place=place, at=now, zones=zones or prev.get("zones") or [])
     if place != prev.get("place"):
         log.info("Owner is at %r (was %r)", place, prev.get("place"))
     arrived = None
-    for p in PLACES:
-        st = _places[p]
+    known = {z.lower() for z in _presence["zones"]} | {_get(h)["place"] for h in _speakers} | {place}
+    for p in known - {"", "not_home"}:
+        new = p not in _places
+        st = _places.setdefault(p, {"left": None, "empty": None, "others_since": None, "done": []})
         here, was = place == p, prev.get("place") == p
         if was and not here:
             st["left"] = prev["at"] if stale else now
-        if here or (p == "home" and others):
+        if p not in others:
+            st["others_since"] = None
+        elif not st["others_since"]:
+            st["others_since"] = now
+        if here or p in others:
             st["empty"], st["done"] = None, []
         elif not st["empty"]:
-            # The very first report says where the owner is, not that they left.
-            st["empty"], st["done"] = now, list(_speakers) if first else []
+            # A place's first report says it's empty, not that anyone just left.
+            st["empty"], st["done"] = now, list(_speakers) if new else []
         if here and not was and not stale and now - (st["left"] or 0) >= AWAY_MIN:
             arrived = p
     for h in list(_speakers):
@@ -132,7 +136,7 @@ def report(place: str, others: bool) -> None:
         doing = _running[h].get_name() if h in _running else ""
         if doing == ("leave" if place == s["place"] else "arrive"):
             _running[h].cancel()              # left again, or came back, meanwhile
-        if arrived == s["place"] and s["on_arrive"] and bose.is_known_host(h):
+        if arrived and arrived == s["place"] and s["on_arrive"] and bose.is_known_host(h):
             reason = _not_now(s, now)
             if reason:
                 _result(h, True, f"You arrived; not started, {reason}")
@@ -142,8 +146,9 @@ def report(place: str, others: bool) -> None:
 
 
 def _not_now(s: dict, now: float) -> str:
-    if s["place"] == "home" and _presence.get("others") and now - _presence["others_since"] > TOGETHER:
-        return "somebody was home already"
+    since = _places[s["place"]]["others_since"]
+    if since and now - since > TOGETHER:
+        return "somebody was there already"
     if quiet(s, now):
         return "quiet hours"
     return ""
@@ -240,8 +245,8 @@ async def _leave(h: str) -> None:
 def _check_empty(now: float) -> None:
     for h in list(_speakers):
         s = _get(h)
-        st = _places[s["place"]]
-        if s["off_leave"] and st["empty"] and h not in st["done"] and bose.is_known_host(h) \
+        st = _places.get(s["place"])
+        if s["off_leave"] and st and st["empty"] and h not in st["done"] and bose.is_known_host(h) \
                 and now - st["empty"] >= s["leave_after"] * 60:
             st["done"].append(h)
             _save()
@@ -285,7 +290,8 @@ def forget(h: str) -> None:
 
 class PresenceBody(BaseModel):
     place: str                    # Home Assistant's state: home, not_home or a zone name
-    others_home: bool = False
+    others: list[str] = []        # the same for every other person
+    zones: list[str] = []         # the zones' names, for the location setting
 
 
 class ArrivalBody(BaseModel):
@@ -306,13 +312,18 @@ async def presence(body: PresenceBody):
     place = body.place.strip().lower()
     if place in ("", "unknown", "unavailable", "none"):
         return {"ok": False, "detail": "ignored: position unknown"}
-    report(place, body.others_home)
+    report(place, [o.strip().lower() for o in body.others], [z.strip() for z in body.zones if z.strip()])
     return {"ok": True}
+
+
+def places() -> list[dict]:
+    """The locations a speaker can have: {id, name}."""
+    return [{"id": z.lower(), "name": z} for z in _presence.get("zones") or DEFAULT_ZONES]
 
 
 def view(h: str) -> dict:
     at = _presence.get("at")
-    return {**_get(h), "running": h in _running,
+    return {**_get(h), "running": h in _running, "places": places(),
             "presence": {"place": _presence["place"], "at": round(at),
                          "ok": time.time() - at <= STALE} if at else None}
 
@@ -330,8 +341,10 @@ async def put_arrival(body: ArrivalBody):
         for k in ("quiet_from", "quiet_to"):
             if k in new:
                 new[k] = datetime.strptime(new[k], "%H:%M").strftime("%H:%M")
-        if new.get("place", "home") not in PLACES:
-            raise ValueError("Unknown place")
+        if "place" in new and new["place"] not in {p["id"] for p in places()}:
+            raise ValueError("Unknown location")
+        if (new.get("on_arrive") or new.get("off_leave")) and not (new.get("place") or _get(h)["place"]):
+            raise ValueError("Choose the speaker's location first")
         if "tz" in new and not alarm.valid_zone(new["tz"]):
             raise ValueError("Unknown time zone")
         if "station" in new:
@@ -350,7 +363,7 @@ async def put_arrival(body: ArrivalBody):
         new["leave_after"] = max(1, min(120, new["leave_after"]))
     was = _get(h)
     _speakers[h] = s = {**was, **new}
-    if s["off_leave"] and (not was["off_leave"] or s["place"] != was["place"]):
+    if s["place"] in _places and s["off_leave"] and (not was["off_leave"] or s["place"] != was["place"]):
         # Turned on while the place is empty: that counts from the next departure.
         done = _places[s["place"]]["done"]
         if h not in done:

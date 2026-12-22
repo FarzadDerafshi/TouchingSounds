@@ -128,7 +128,7 @@ device has the same files in `data/devices/<ip>/`. Favorites and history are sha
 | `clock.json` | The time zone of the phone that last opened the app (speaker clocks follow it unless `TS_TIME_ZONE` is set). |
 | `alarms.json` | All alarms (every device; each names its device). Next ring time and last outcome included. |
 | `maintenance.json` | Nightly restart settings per device, next run and last outcome. |
-| `arrival.json` | Arrival settings per speaker, and where the owner was last reported (home, office, away). |
+| `arrival.json` | Arrival settings per speaker, and where the owner was last reported (a zone, or away). |
 | `recents.json` | Recents as reported by the speaker to marge. |
 | `devices.json` | The speakers: address and setup route (`fresh`). The first is the primary. |
 | `devices/<ip>/original_urls.json` | A wizard-added speaker's cloud URLs before the redirect, for *Remove* → put back. |

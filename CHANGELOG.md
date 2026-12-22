@@ -9,9 +9,10 @@ All notable changes to TouchingSounds are documented here.
 Not live yet. Tested against a simulated speaker only; the Home Assistant side isn't set up yet.
 
 ### Added
-- Speaker *Settings*, both off by default: *Play when I arrive* (that speaker's last radio
+- Speaker *Settings*: a *Location*, chosen from Home Assistant's zones (Home, Office…). A speaker
+  follows only its own location. Then two switches, both off by default: *Play when I arrive* (that speaker's last radio
   station, quiet start, volume, quiet hours, backup station) and *Switch off when I leave*
-  (after 10 minutes; at home only once the last person has left). *Try it* plays as if you
+  (after 10 minutes; once everybody has left that place). *Try it* plays as if you
   had arrived. The outcome of the last arrival or departure is shown there.
 - `POST /api/presence` (LAN only), where Home Assistant reports your whereabouts. Setup:
   [HOME-ASSISTANT.md](ProjectDocs/HOME-ASSISTANT.md).

@@ -2518,24 +2518,25 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
       const key = JSON.stringify({ ...a, presence: p && [p.place, p.ok] });
       if (!force && (key === box.dataset.key || /^(INPUT|SELECT)$/.test(document.activeElement?.tagName) && box.contains(document.activeElement))) return;
       box.dataset.key = key;
-      const sw = (id, title, sub, on) => `<div class="wz-row"><div class="grow"><div class="t">${title}</div>
+      const sw = (id, title, sub, on) => `<div class="wz-row" ${a.place ? '' : 'style="opacity:.5"'}><div class="grow"><div class="t">${title}</div>
         <div class="s wrap">${sub}</div></div>
-        <label class="switch"><input type="checkbox" id="${id}" aria-label="${title}" ${on ? 'checked' : ''}><span></span></label></div>`;
+        <label class="switch"><input type="checkbox" id="${id}" aria-label="${title}" ${on ? 'checked' : ''} ${a.place ? '' : 'disabled'}><span></span></label></div>`;
       const row = (title, sub, field) => `<div class="wz-row"><div class="grow"><div class="t">${title}</div>
         ${sub ? `<div class="s wrap">${sub}</div>` : ''}</div>${field}</div>`;
       const opt = (v, t, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`;
-      const place = a.place === 'home' ? 'home' : 'the office';
+      const zone = id => (a.places.find(x => x.id === id) || { name: id }).name;
+      const spots = a.places.some(x => x.id === a.place) || !a.place ? a.places : [...a.places, { id: a.place, name: a.place }];
       const cur = a.station ? a.station.url : '';
       const stations = favorites.filter(f => f.url !== cur);
       const on = a.on_arrive || a.off_leave;
       const where = !p ? 'Home Assistant hasn\'t reported where you are yet, so nothing happens by itself.'
         : !p.ok ? `Home Assistant stopped reporting where you are (last: ${whenText(p.at)}).`
-        : `Home Assistant says you're ${p.place === 'home' ? 'at home' : p.place === 'not_home' ? 'away' : 'at: ' + esc(p.place)}.`;
+        : `Home Assistant says you're ${p.place === 'not_home' ? 'away' : 'at ' + esc(zone(p.place))}.`;
       box.innerHTML = `
         <div class="wz-card wz-list">
-          ${sw('ar-on', 'Play when I arrive', 'The last station, starting quietly', a.on_arrive)}
-          ${sw('ar-off', 'Switch off when I leave', a.place === 'home' ? `${a.leave_after} minutes after the last person leaves` : `${a.leave_after} minutes after you leave`, a.off_leave)}
-          ${on ? row('This speaker is at', '', `<select id="ar-place" class="wz-mini" aria-label="Place">${opt('home', 'Home', a.place)}${opt('office', 'Office', a.place)}</select>`) : ''}
+          ${row('Location', a.place ? 'This speaker only follows this place' : 'Where is this speaker?', `<select id="ar-place" class="wz-mini" aria-label="Location">${a.place ? '' : opt('', 'Choose…', '')}${spots.map(x => opt(x.id, x.name, a.place)).join('')}</select>`)}
+          ${sw('ar-on', 'Play when I arrive', a.place ? `At ${esc(zone(a.place))}: the last station, starting quietly` : 'Choose the location first', a.on_arrive)}
+          ${sw('ar-off', 'Switch off when I leave', a.place ? `${a.leave_after} minutes after everybody has left ${esc(zone(a.place))}` : 'Choose the location first', a.off_leave)}
           ${a.on_arrive ? row('Volume', '', `<input type="number" id="ar-volume" class="wz-mini" min="1" max="100" inputmode="numeric" value="${a.volume}" aria-label="Volume">`)
             + row('Not between', 'Quiet hours', `<span class="ar-times"><input type="time" id="ar-quiet_from" class="wz-mini" value="${esc(a.quiet_from)}" aria-label="Quiet from"><input type="time" id="ar-quiet_to" class="wz-mini" value="${esc(a.quiet_to)}" aria-label="Quiet until"></span>`)
             + row('Backup station', 'If the last one won\'t play', `<select id="ar-station" class="wz-mini" aria-label="Backup station">${opt('', 'Presets', cur)}${a.station ? opt(cur, a.station.name, cur) : ''}${stations.map(f => opt(f.url, f.name, cur)).join('')}</select>`) : ''}
@@ -2548,7 +2549,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
       $('ar-on').onchange = e => save({ on_arrive: e.target.checked });
       $('ar-off').onchange = e => save({ off_leave: e.target.checked });
       const on_ = (id, ev, fn) => { const el = $('ar-' + id); if (el) el[ev] = () => fn(el.value); };
-      on_('place', 'onchange', v => save({ place: v }));
+      on_('place', 'onchange', v => v && save({ place: v }));
       on_('station', 'onchange', v => {
         const f = favorites.find(x => x.url === v);
         save({ station: f ? { name: f.name, url: f.url, favicon: f.favicon } : {} });
