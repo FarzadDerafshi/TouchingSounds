@@ -6,7 +6,7 @@ All notable changes to TouchingSounds are documented here.
 
 ## [1.11.1] — 2026-12-22  **Settings changed the wrong speaker**
 
-Not live yet.
+Live since 2026-12-22.
 
 ### Fixed
 - A speaker's *Settings* showed and changed the speaker selected on the main screen instead of

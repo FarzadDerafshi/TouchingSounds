@@ -9,8 +9,8 @@ _Empty._
 
 ## Next
 
-- **Try 1.11.0 (arriving and leaving) with real arrivals**, home and office. Live, and Home
-  Assistant reports since 2026-12-22 ([HOME-ASSISTANT.md](HOME-ASSISTANT.md)). Known: the iPhone reported leaving
+- **Watch the first real arrivals and departures** (1.11), home and office. Live and set up on
+  2026-12-22, Home Assistant included ([HOME-ASSISTANT.md](HOME-ASSISTANT.md)). Known: the iPhone reported leaving
   home 10-15 min late on 2026-12-21, so switching off can take 20-25 min. If that annoys, add
   Wi-Fi as a second signal. Later: also start for other people.
 - **Remote deploys from the dev PC.** Releases can be started from Telegram `/release`

@@ -32,7 +32,8 @@ LAN devices can also use the app directly at http://192.168.100.51:8000.
 
 `data/devices.json` lists them (written by the speakers wizard, seeded from
 `BOSE_DEVICES` on the first start); the first is the primary. Each API
-request names its device in an `X-TS-Device` header (the app's picker); requests the
+request names its device in an `X-TS-Device` header (the app's picker) or, stronger, a
+`?device=` in the address (a speaker's Settings screen); requests the
 speakers make themselves (marge) are routed by account id / deviceID.
 
 ## Why a server is needed at all
