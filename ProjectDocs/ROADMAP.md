@@ -9,10 +9,11 @@ _Empty._
 ## Next
 
 - **An arrival that failed (2026-12-24, 19:57, home).** The app reported "You arrived: Speaker
-  unreachable". The speaker had answered the first check, then a later call failed, either while
-  starting the station or during the volume rise (so it may have been playing). Two hours
-  later the speaker answered in 0.2 s. Cause not known yet; find out which step failed, then
-  consider retrying a dropped call. Alarms use the same code (`alarm.ring`).
+  unreachable". The speaker had answered the first check, then a later call failed. The
+  radio did start, so most likely one dropped call during the volume rise ended it: the
+  rise stops there (radio left quiet) and a playing radio is reported as failed. Fix to
+  make: in `alarm.ring`, retry a dropped call after the start, and don't report "unreachable"
+  once the station plays. Alarms use the same code, so a morning alarm could stay quiet.
 - **Watch the first real arrivals and departures** (1.11), home and office. On 2026-12-23
   arriving home and leaving the office both worked. Live and set up on
   2026-12-22, Home Assistant included ([HOME-ASSISTANT.md](HOME-ASSISTANT.md)). Known: the iPhone reported leaving
