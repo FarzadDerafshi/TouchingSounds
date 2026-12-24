@@ -9,26 +9,26 @@
  Cloudflare ──tunnel──► cloudflared (container on the Office Server)
                                 │
                                 ▼
- Office Server 192.168.100.51 ── touchingsounds container :8000
+ Office Server 192.168.1.10 ─── touchingsounds container :8000
                                 │            ▲
                     WireGuard   │            │  speaker calls back to us
-                 "TouchingSounds-Office"     │  (marge, BMX, stream relay)
+                    tunnel      │            │  (marge, BMX, stream relay)
                                 ▼            │
- Home network ─────────── SoundTouch 20  192.168.1.49
+ Home network ─────────── SoundTouch 20  192.168.2.20
                           :8090 REST API   :8080 websocket   :17000 shell
 
- Office LAN ───────────── Wireless Link Adapter "OfficeSounds" 192.168.100.150
+ Office LAN ───────────── Wireless Link Adapter "OfficeSounds" 192.168.1.21
                           (same APIs; plays through the system it's plugged into)
 ```
 
-LAN devices can also use the app directly at http://192.168.100.51:8000.
+LAN devices can also use the app directly at http://192.168.1.10:8000.
 
 ## Devices
 
 | Device | Address | Firmware | Set up via | Sources |
 |---|---|---|---|---|
-| SoundTouch 20 "F&F Touching Sounds" (primary) | 192.168.1.49 (home, WireGuard) | 27.0.6 | root shell: `/mnt/nv/OverrideSdkPrivateCfg.xml` | snapshot of its own Sources.xml (keeps Spotify/Alexa) |
-| Wireless Link Adapter "OfficeSounds" (`:fresh`) | 192.168.100.150 (office LAN) | 26.0.1 (no `remote_services`) | port-17000 console: `sys configuration` + `envswitch boseurls set` | AUX + internet radio (previous owner's accounts dropped) |
+| SoundTouch 20 "F&F Touching Sounds" (primary) | 192.168.2.20 (home, WireGuard) | 27.0.6 | root shell: `/mnt/nv/OverrideSdkPrivateCfg.xml` | snapshot of its own Sources.xml (keeps Spotify/Alexa) |
+| Wireless Link Adapter "OfficeSounds" (`:fresh`) | 192.168.1.21 (office LAN) | 26.0.1 (no `remote_services`) | port-17000 console: `sys configuration` + `envswitch boseurls set` | AUX + internet radio (previous owner's accounts dropped) |
 
 `data/devices.json` lists them (written by the speakers wizard, seeded from
 `BOSE_DEVICES` on the first start); the first is the primary. Each API

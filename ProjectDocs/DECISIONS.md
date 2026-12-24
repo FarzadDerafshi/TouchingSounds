@@ -72,8 +72,8 @@ Cost: a phone abroad that opens the app moves the home speakers' clocks too; set
 
 ## 2026-11-02 — `ProdRelease.bat` starts its own new version (release standard v2)
 
-**Ask:** the Mira AI Department release standard v2 (its `ProjectDocs/RELEASE-SYSTEM.md`
-section 5); only the self-relaunch applies here.
+**Ask:** the release standard v2 shared by the author's projects; only the self-relaunch
+applies here.
 
 **Decision:** when step 2 changes `ProdRelease.bat`, the running temp copy copies the
 new version to a new temp name and runs it in place (`call`), instead of stopping with

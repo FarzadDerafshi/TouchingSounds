@@ -561,7 +561,7 @@ class collided with the empty-list message style (34 px padding); renamed to `un
   the selected speaker; favorites, recent and search are shared. The choice is
   remembered per browser.
 - **`BOSE_DEVICES`** in `docker-compose.yml` lists the speakers
-  (`192.168.1.49,192.168.100.150:fresh`); `BOSE_HOST` alone still works. `GET
+  (`192.168.2.20,192.168.1.21:fresh`); `BOSE_HOST` alone still works. `GET
   /api/devices` lists them with name, type and online state; the app sends the chosen
   one in an `X-TS-Device` header (unknown devices get 404).
 - **Setup through the port-17000 console** for devices marked `:fresh`, for firmware
@@ -590,7 +590,7 @@ console sequence and order, persisted URLs, reboot wait, idempotent restart (onl
 `getpdo`), per-device marge routing (adapter: AUX + internet radio; unknown account
 404), per-device presets and playback, unknown device header 404, picker in Chrome at
 phone and tablet widths. The original single-speaker marge suite: 21/21. Read-only
-checks on the real adapter (192.168.100.150, FW 26.0.1): `/info`, `/sources`, port 17000
+checks on the real adapter (192.168.1.21, FW 26.0.1): `/info`, `/sources`, port 17000
 open, `remote_services` absent, `getpdo` and `sys configuration` present.
 **After the release, on the real adapter:** redirected and rebooted by the app, then
 LOCAL_INTERNET_RADIO READY, previous owner's accounts gone, http and https/HLS stations play.
@@ -707,8 +707,8 @@ registered and every `/select` returned 1005. Community projects
 
 ### Fixed (during deploy, 2026-10-19)
 - **Wrong server address.** `BOSE_SERVER_URL` and the code defaults pointed
-  at `192.168.100.135`, which the speaker can't reach (HTTP 000 from the
-  speaker's shell). The Office Server is `192.168.100.51`. This probably
+  at an address the speaker can't reach (HTTP 000 from the speaker's
+  shell), not the Office Server's. This probably
   also explains why the 0.4.x BMX redirect never took effect.
 - **Preset button fallback** now compares the playing station's location,
   not just the source. The speaker's stale 0.4.x preset slots
@@ -777,7 +777,7 @@ install banner.
 
 ### Deployment note
 This project is deployed to the Office Server by **manual file copy**, not
-`git pull` — `D:\TouchingSounds\` is not a git working tree there. After
+`git pull` — the app folder is not a git working tree there. After
 copying updated files, a full rebuild (`docker compose up -d --build`) is
 required, not just `docker compose restart`, since `app/` is baked into
 the image at build time on that machine.
@@ -1488,7 +1488,7 @@ attempted), making it READY in the runtime table.
   4. Issues `reboot` via the Telnet shell (required once for the change to take effect)
   Called from `setup_speaker()` before any `storePreset` attempts.
 - **`BOSE_SERVER_URL` env var** — external URL of the FastAPI server as seen from
-  the speaker (default `http://192.168.100.135:8000`).
+  the speaker (default: the Office Server's LAN address, port 8000).
 - **BMX registry endpoints** in `main.py` (format confirmed from Soundploy's live server):
   - `GET /bmx/registry/v1/services` — registers `LOCAL_INTERNET_RADIO` (id=11) with
     the speaker; served with `askAgainAfter: 86400` so the speaker caches it 24 h
@@ -1563,7 +1563,7 @@ response before it reaches the container, making all discovery strategies fail.
   discovery and uses the given URL directly. Set it using the output of
   `tools/discover.py`. With this set, `play_url` works immediately.
 - **`tools/discover.py`** — standalone one-shot SSDP tool. Run from any machine
-  on the home LAN (192.168.1.x). Performs active M-SEARCH (multicast + unicast)
+  on the home LAN. Performs active M-SEARCH (multicast + unicast)
   with all relevant ST values, falls back to passive `ssdp:alive` listener (30 s),
   and prints the exact docker-compose.yml env var line to copy-paste.
 - **`_telnet_query_upnp_path()`** — connects to the speaker's CLI on TCP port 17000,
@@ -1659,10 +1659,10 @@ response before it reaches the container, making all discovery strategies fail.
 - **Dockerfile.proxy** — separate Docker image for the TuneIn proxy on port 80.
 - **docker-compose.yml** updated to orchestrate both the main app and the proxy.
 - Home router DNS override: `opml.radiotime.com` now resolves to the Office Server
-  (`192.168.100.135`) so the speaker's TuneIn requests hit the local proxy.
+  so the speaker's TuneIn requests hit the local proxy.
 
 ### Known blocker
-- Port 80 on the Office Server is occupied (PID 17836 — likely Docker Desktop's
+- Port 80 on the Office Server is occupied (likely Docker Desktop's
   port proxy). Needs resolution before the proxy container can be deployed.
 
 ---
@@ -1684,10 +1684,7 @@ response before it reaches the container, making all discovery strategies fail.
 - **Dark web UI** (`app/static/index.html`) — single-page control panel served
   directly by FastAPI; no external dependencies.
 - **Dockerfile** — Python 3.11-slim image, port 8000.
-- **WireGuard VPN tunnel** between Home (192.168.1.0/24) and Office
-  (192.168.100.0/24) networks via Keenetic KN-3610 routers.
-  - Tunnel subnet: 172.16.82.0/24
-  - Office peer: 172.16.82.1 | Home peer: 172.16.82.2, port 16632
+- **WireGuard VPN tunnel** between the Home and Office networks, router to router.
   - PersistentKeepalive = 25 on Home side
 
 ### Fixed

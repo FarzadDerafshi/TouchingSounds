@@ -3,13 +3,13 @@
 One-shot SSDP discovery tool for Bose SoundTouch UPnP descriptor URL.
 
 Run this from ANY machine on the SAME local network as the speaker
-(home laptop, Pi, phone tethering — anything on 192.168.1.x).
+(home laptop, Pi, phone tethering — anything on the speaker's network).
 Do NOT run it from the office server or the Docker container; SSDP
 responses do not traverse WireGuard NAT from those positions.
 
 Usage:
     python tools/discover.py                    # scan for all UPnP devices
-    python tools/discover.py 192.168.1.49       # filter to one speaker IP
+    python tools/discover.py 192.168.1.20       # filter to one speaker IP
 
 Output: the exact BOSE_UPNP_DESCRIPTOR_URL value to paste into docker-compose.yml.
 
@@ -197,12 +197,12 @@ def main() -> int:
         print("✗  No UPnP descriptors found.")
         print()
         print("Checklist:")
-        print("  • Are you running this from a machine on 192.168.1.x?")
+        print("  • Are you running this from a machine on the speaker's network?")
         print("  • Is the Bose speaker powered on and connected to WiFi?")
         print("  • Try: curl -v http://<speaker-ip>:8091/")
         print("    If it returns HTTP headers (even 404), SSDP should be working.")
         print("  • Try again with the speaker IP as argument:")
-        print("    python tools/discover.py 192.168.1.49")
+        print("    python tools/discover.py 192.168.1.20")
         return 1
 
     print("✓  Found descriptors:")

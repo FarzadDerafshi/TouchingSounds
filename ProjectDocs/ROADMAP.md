@@ -2,8 +2,7 @@
 
 ## Inbox - ideas from Farzad
 
-_Added by the Mira AI Department session on Farzad's behalf (rule: Mira AI Department
-`ProjectDocs/SESSION-RULES.md`). Move each item into Next / Later when you take it on._
+_Move each item into Next / Later when you take it on._
 
 _Empty._
 

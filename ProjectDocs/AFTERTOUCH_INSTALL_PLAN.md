@@ -8,14 +8,14 @@ on 2026-05-06.
 
 ---
 
-## Speaker facts (from `GET http://192.168.1.49:8090/info`)
+## Speaker facts (from `GET http://192.168.2.20:8090/info`)
 
 | Field | Value |
 |---|---|
 | Model | SoundTouch 20 |
 | Name | F&F Touching Sounds |
 | Firmware | **27.0.6.46330.5043500** (final Bose build, the exact one AfterTouch was verified on) |
-| IP | 192.168.1.49 (Home LAN) |
+| IP | 192.168.2.20 (Home LAN) |
 | margeURL | `https://streaming.bose.com` ← dead Bose cloud, the root cause |
 
 ---
@@ -55,7 +55,7 @@ about 31 MB of flash (`/mnt/nv`). The code has not been security-audited by us.
 
 ## Phase 0 — Remove our old setup (do not skip)
 
-1. **Stop TouchingSounds on the Office Server** (`D:\TouchingSounds`):
+1. **Stop TouchingSounds on the Office Server** (in the app folder):
    ```powershell
    docker compose down
    ```
@@ -69,7 +69,7 @@ about 31 MB of flash (`/mnt/nv`). The code has not been security-audited by us.
    system configuration save
    ```
 
-3. **Save the current presets:** open `http://192.168.1.49:8090/presets` in a
+3. **Save the current presets:** open `http://192.168.2.20:8090/presets` in a
    browser and save the XML.
 
 ---
@@ -80,13 +80,13 @@ Run these from a Windows PC on the Home LAN, or from the Office over WireGuard.
 
 4. Try SSH directly:
    ```powershell
-   ssh -oHostKeyAlgorithms=+ssh-rsa root@192.168.1.49
+   ssh -oHostKeyAlgorithms=+ssh-rsa root@192.168.2.20
    ```
 5. If it's refused, download `soundtouch-cli-<ver>-windows-amd64.exe` from
    https://github.com/gesellix/Bose-SoundTouch/releases/latest and enable SSH
    over port 17000:
    ```powershell
-   .\soundtouch-cli.exe --host 192.168.1.49 setup enable-ssh
+   .\soundtouch-cli.exe --host 192.168.2.20 setup enable-ssh
    ```
 6. **Last resort:** put an empty file named `remote_services` on a FAT32 USB
    stick, plug it into the speaker through the OTG adapter, then power-cycle.
@@ -119,12 +119,12 @@ Run these from a Windows PC on the Home LAN, or from the Office over WireGuard.
    sync
    reboot
    ```
-9. Wait 2–3 minutes, then open the admin UI at **http://192.168.1.49:17008**.
+9. Wait 2–3 minutes, then open the admin UI at **http://192.168.2.20:17008**.
    On the ST20, port 8000 is blocked from the LAN, so the installer forwards
    17008 to it. Check this with `/etc/init.d/aftertouch status`.
    Fallback is an SSH tunnel:
    ```powershell
-   ssh -oHostKeyAlgorithms=+ssh-rsa -L 8000:localhost:8000 root@192.168.1.49
+   ssh -oHostKeyAlgorithms=+ssh-rsa -L 8000:localhost:8000 root@192.168.2.20
    ```
    Then browse to http://localhost:8000. The tunnel is also required for
    Spotify linking.

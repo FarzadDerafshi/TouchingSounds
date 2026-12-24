@@ -1,7 +1,7 @@
 # User manual
 
 Open the app at **https://touchingsounds.example.com** (anywhere, after logging in), or
-**http://192.168.100.51:8000** on the office network.
+**http://192.168.1.10:8000** (use your server's address) on the office network.
 
 ## Layout
 

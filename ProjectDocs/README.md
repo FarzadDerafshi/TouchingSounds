@@ -24,13 +24,15 @@ deployment and operations, the user manual and the roadmap. Code-level changes g
 
 ## Quick facts
 
+The addresses in these docs are examples; the real ones are kept outside the repo.
+
 | | |
 |---|---|
-| Speakers | SoundTouch 20 "F&F Touching Sounds", `192.168.1.49` (home), FW 27.0.6 (primary) |
-| | Wireless Link Adapter "OfficeSounds", `192.168.100.150` (office), FW 26.0.1 |
-| Server | Office Server, `192.168.100.51`, Docker Desktop, folder `D:\apps\TouchingSounds` |
-| Link between them | WireGuard tunnel "TouchingSounds-Office" between the two routers |
-| Web app (LAN) | http://192.168.100.51:8000 |
+| Speakers | SoundTouch 20 "F&F Touching Sounds", `192.168.2.20` (home), FW 27.0.6 (primary) |
+| | Wireless Link Adapter "OfficeSounds", `192.168.1.21` (office), FW 26.0.1 |
+| Server | Office Server, `192.168.1.10`, Docker Desktop |
+| Link between them | WireGuard tunnel between the two routers |
+| Web app (LAN) | http://192.168.1.10:8000 |
 | Web app (internet) | https://touchingsounds.example.com (Cloudflare tunnel) |
 | Release | Telegram `/release` → TouchingSounds, or double-click `ProdRelease.bat` on the server |
 
