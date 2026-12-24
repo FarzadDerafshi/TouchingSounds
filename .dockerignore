@@ -1,0 +1,8 @@
+# Keep settings, speaker data and history out of the image build.
+.git
+.claude
+.env
+data/
+DataBackup/
+deploy_log_*.txt
+**/__pycache__/

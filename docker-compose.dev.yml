@@ -1,0 +1,74 @@
+# Development only: the app plus two fake speakers, separate from production.
+#
+#   docker compose -f docker-compose.dev.yml up -d --build    start
+#   docker compose -f docker-compose.dev.yml restart app      pick up a change in app/
+#   docker compose -f docker-compose.dev.yml down             stop (add -v to clear the data)
+#
+# Open http://localhost:18000. Never list a real speaker here: on startup the app
+# points its speakers at itself, which would take them away from the live app.
+# For the same reason, don't type a real speaker's address into the dev app.
+
+name: touchingsounds-dev
+
+x-fake-speaker: &fake-speaker
+  image: touchingsounds-dev
+  pull_policy: never
+  command: ["python", "-m", "uvicorn", "fake_speaker:app", "--app-dir", "/dev-tools", "--host", "0.0.0.0", "--port", "8090"]
+  volumes:
+    - ./dev:/dev-tools:ro
+
+services:
+
+  app:
+    image: touchingsounds-dev
+    build: .
+    container_name: touchingsounds_dev
+    depends_on: [speaker-home, speaker-new]
+    ports:
+      - "127.0.0.1:18000:8000"
+    volumes:
+      - ./app:/app/app:ro
+      - data:/app/data
+    environment:
+      BOSE_DEVICES: 198.51.100.3
+      BOSE_SERVER_URL: http://198.51.100.2:8000
+      TS_SCAN_SUBNETS: 198.51.100.0/28    # the wizard's search stays in here
+      TS_DATA_DIR: /app/data
+    networks:
+      dev:
+        ipv4_address: 198.51.100.2
+
+  # The speaker the app starts with.
+  speaker-home:
+    <<: *fake-speaker
+    container_name: touchingsounds_dev_home
+    environment:
+      KIND: home
+      FAKE_HOST: 198.51.100.3
+      FAKE_BIND: 0.0.0.0
+      FAKE_CONSOLE_PORT: "17000"
+    networks:
+      dev:
+        ipv4_address: 198.51.100.3
+
+  # A second one, not added yet: for trying the "Add a speaker" wizard.
+  speaker-new:
+    <<: *fake-speaker
+    container_name: touchingsounds_dev_new
+    environment:
+      KIND: new
+      FAKE_HOST: 198.51.100.4
+      FAKE_BIND: 0.0.0.0
+      FAKE_CONSOLE_PORT: "17000"
+    networks:
+      dev:
+        ipv4_address: 198.51.100.4
+
+volumes:
+  data:
+
+networks:
+  dev:
+    ipam:
+      config:
+        - subnet: 198.51.100.0/28    # documentation range (RFC 5737), never a real network

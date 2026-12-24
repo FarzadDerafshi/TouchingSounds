@@ -15,7 +15,7 @@
 
 ## Releasing
 
-1. On the dev PC: commit and push to `main`.
+1. In the development clone: commit and push to `main`.
 2. Release, either way:
    - **Telegram:** `/release` in the Mira Olives bot → TouchingSounds → "✅ Yes, release".
      The server runs `ProdRelease.bat` unattended within a minute and the bot reports the
@@ -43,12 +43,23 @@ the speaker once and waits about 90 s before serving, which is why step 4 waits 
 
 ### Why a hard checkout and not `git pull`
 
-The server is deploy-only: code changes are made on the dev PC and pushed. Before 1.0.0
+The production folder is deploy-only: code changes are made in a separate development
+clone and pushed. For development use `docker-compose.dev.yml` (see below), never the plain
+`docker-compose.yml`, which is production. Before 1.0.0
 the folder was updated by manual copies on top of an old checkout (`.git` at `4a69169`),
 so on 2026-10-19 `git pull` refused with "local changes would be overwritten". Making the
 folder match `main` exactly avoids that whole class of failure. Anything edited on the
 server isn't lost: it's in the `server_edits_*.patch` file. Untracked files that `main`
 doesn't track (`data\`, backups, logs) are never touched.
+
+### Development copy
+
+`docker compose -f docker-compose.dev.yml up -d --build`, then http://localhost:18000. It has
+its own names, port and data volume, and runs against two fake speakers
+(`dev/fake_speaker.py`): one the app starts with, one to add with the wizard. Don't point it
+at a real speaker: on startup the app redirects its speakers to itself, away from the live
+app. The fake speakers have no root shell, so a few "Shell exec failed" lines in the log are
+normal.
 
 ### Git on the server
 
