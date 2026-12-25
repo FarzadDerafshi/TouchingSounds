@@ -91,6 +91,12 @@ _Empty._
 
 ## Done
 
+- 1.11.4 (2026-12-26, live `1ad56d0`): silence while paused on iPhone; didn't help, see Later.
+- 1.11.3 (2026-12-25, live `9c4cb0b`, confirmed): Power FM plays again after its stream moved.
+- 1.11.2 (2026-12-25, live with 1.11.3): a dropped call no longer fails an arrival or alarm.
+- 1.11.1 (2026-12-22, live `2a4f3fc`): a speaker's Settings change that speaker, not the selected one.
+- 1.11.0 (2026-12-22, live): radio on arrival, off after leaving, through Home Assistant.
+- 1.10.0 (2026-12-22, live): restart a speaker from the app, or every night.
 - 1.9.1 (2026-12-13): pausing on the iPhone lock screen keeps the station and song there.
 - 1.9.0 (2026-12-13, live, tested): *This phone* step 2: http and HLS stations through `/api/listen`; song on the
   lock screen.
