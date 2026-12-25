@@ -16,6 +16,9 @@ plays again, on Stop, or after 10 minutes (battery, and other apps get the lock 
 
 **Cost:** for those 10 minutes the phone counts as playing audio.
 
+**Outcome (2026-12-26):** it didn't work on the real iPhone. Farzad accepted the limit; the code stays
+for now. Don't try again in the web app without new information about iOS.
+
 ## 2026-12-22 — Home Assistant reports the position, TouchingSounds decides
 
 **Problem:** the radio should start when Farzad arrives and stop after he leaves, at two places.

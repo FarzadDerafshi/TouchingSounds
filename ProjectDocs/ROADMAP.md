@@ -9,10 +9,6 @@ _Empty._
 ## Next
 
 - **Watch the next arrivals and alarms** on 1.11.2 or later (the 2026-12-24 failed arrival).
-- **iPhone lock-screen pause on *This phone*: release 1.11.4 and try it on the iPhone.** On
-  1.11.3 Pause handed the lock screen straight to the Apple TV remote; 1.9.1's fix didn't
-  help. 1.11.4 plays silence while paused (see DECISIONS.md). If the iPhone still drops the
-  station, a web app probably can't do it, and only a native app could.
 - **Watch the first real arrivals and departures** (1.11), home and office. On 2026-12-23
   arriving home and leaving the office both worked. Live and set up on
   2026-12-22, Home Assistant included ([HOME-ASSISTANT.md](HOME-ASSISTANT.md)). Known: the iPhone reported leaving
@@ -68,6 +64,10 @@ _Empty._
 - Lock-screen media controls on phones for the speakers (Media Session API). Done for
   *This phone* (1.8.0); for a speaker probably not feasible, since phones only show these
   controls while the page itself plays audio.
+- **iPhone lock-screen pause on *This phone*: let go** (Farzad, 2026-12-26). After Pause the
+  iPhone gives the lock screen to another player; neither 1.9.1 nor 1.11.4 prevented it. Only a
+  native app might. The silent track from 1.11.4 is still in the app and could be removed with
+  a later release.
 - Link your own Spotify to the adapter (its previous owner's login was removed).
 - Group the two speakers (multiroom), if the firmware allows it across the tunnel.
 - **Speakers without a VPN (only if this ever becomes a product).** Asked 2026-11-05: could

@@ -6,8 +6,8 @@ All notable changes to TouchingSounds are documented here.
 
 ## [1.11.4] — 2026-12-26  **iPhone: pausing should keep the lock screen**
 
-Not released yet. Tested in desktop Chrome posing as an iPhone; whether iOS plays along can
-only be seen on a real iPhone.
+Live since 2026-12-26. **Didn't help on the real iPhone** (Farzad, 2026-12-26): the controls are
+still lost after a pause. Accepted as a limit of web apps on iPhone.
 
 ### Fixed
 - Pausing *This phone* on an iPhone handed the lock screen to the next app at once (on
