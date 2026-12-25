@@ -219,7 +219,9 @@ async def _arrive(h: str) -> None:
                 "volume": s["volume"], "ramp": RAMP}
         await alarm.ring(ring, time.time())
         ok, msg = ring["last"]["ok"], ring["last"]["msg"]
-        _result(h, ok, f"You arrived: {'played ' + stations[0]['name'] if msg == 'Played' else msg}")
+        if msg.startswith("Played"):
+            msg = f"played {stations[0]['name']}{msg[len('Played'):]}"
+        _result(h, ok, f"You arrived: {msg}")
     except Exception as exc:
         log.exception("Arrival on %s failed", h)
         _result(h, False, f"You arrived, but it failed: {exc}")

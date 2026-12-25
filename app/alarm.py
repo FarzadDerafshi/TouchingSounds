@@ -10,8 +10,10 @@ At the alarm time: the volume goes down to a whisper, the station is
 selected (which also wakes the speaker from standby), and the volume rises
 to the wake-up volume over RAMP seconds.  If the station hasn't started
 after START_WAIT seconds, the device's presets are tried in turn as a
-backup.  The outcome, or why the alarm was missed (speaker unreachable,
-server down at that time), is kept on the alarm for the app to show.
+backup.  A call to the speaker that gets no answer is tried again, so one
+dropped call doesn't end the alarm.  The outcome, or why the alarm was missed
+(speaker unreachable, server down at that time), is kept on the alarm for the
+app to show.
 
 Alarms are stored in TS_DATA_DIR/alarms.json, so a release keeps them.
 """
@@ -38,6 +40,9 @@ RAMP = 90            # seconds from the start volume to the wake-up volume
 RAMP_STEPS = 15
 START_VOLUME = 5     # the whisper the ramp starts from
 START_WAIT = 25      # seconds a station gets to start playing before the backup
+CALL_TRIES = 4       # tries for a call the speaker doesn't answer, before the station plays
+CALL_GAP = 3         # seconds between them
+RAMP_MISSES = 10     # unanswered volume steps in a row before the rise is given up
 GRACE = 300          # an alarm up to this late (server busy, just restarted) still fires
 MAX_ALARMS = 10      # per device
 TICK = 15            # seconds between checks
@@ -139,10 +144,39 @@ def backups(h: str, url: str) -> list[dict]:
     return out
 
 
-def _unreachable(exc: Exception) -> bool:
-    """A BoseError from not reaching the speaker at all (vs. the speaker refusing a station)."""
-    m = str(exc)
-    return "Cannot connect" in m or "timed out" in m or "did not respond" in m
+async def _retry(call, *args) -> None:
+    """Make a call to the speaker, again if it gets no answer (all of ring's can be repeated safely)."""
+    for i in range(1, CALL_TRIES + 1):
+        try:
+            return await call(*args)
+        except bose.SpeakerUnreachable as exc:
+            if i == CALL_TRIES:
+                raise
+            log.warning("No answer from the speaker (try %d of %d): %s", i, CALL_TRIES, exc)
+            await asyncio.sleep(CALL_GAP)
+
+
+async def _raise_volume(target: int, ramp: float) -> bool:
+    """Volume from the whisper to `target` over `ramp` seconds; False if the speaker stopped answering.
+
+    An unanswered step is repeated, not skipped, so the volume never jumps."""
+    vol = min(START_VOLUME, target)
+    step, misses = 1, 0
+    while step <= RAMP_STEPS:
+        await asyncio.sleep(ramp / RAMP_STEPS)
+        try:
+            src, play = await _status()
+            if src != "LOCAL_INTERNET_RADIO" or play not in ("PLAY_STATE", "BUFFERING_STATE"):
+                break          # stopped, switched off or to something else: leave it be
+            await bose.set_volume(round(vol + (target - vol) * step / RAMP_STEPS))
+        except (bose.BoseError, ET.ParseError) as exc:
+            misses += 1
+            log.warning("Volume step %d of %d failed (%d in a row): %s", step, RAMP_STEPS, misses, exc)
+            if misses >= RAMP_MISSES:
+                return False
+            continue
+        step, misses = step + 1, 0
+    return True
 
 
 def _result(a: dict, ok: bool, msg: str, at: float) -> None:
@@ -159,18 +193,18 @@ async def ring(a: dict, at: float) -> None:
     with bose.use_device(h):
         try:
             # Quiet first, so neither the last volume nor the new station blasts.
-            await bose.set_volume(min(START_VOLUME, target))
+            await _retry(bose.set_volume, min(START_VOLUME, target))
             played = None
             extra = [b for b in a.get("backup", []) if b["url"] != st["url"]]
             for cand in [st, *extra, *backups(h, st["url"])][:3]:
                 try:
-                    await bose.play_stream(cand["url"], cand["name"], cand.get("favicon", ""))
+                    await _retry(bose.play_stream, cand["url"], cand["name"], cand.get("favicon", ""))
+                except bose.SpeakerUnreachable:
+                    raise
                 except bose.BoseError as exc:
-                    if _unreachable(exc):
-                        raise
                     log.warning("Alarm %s: %s won't select: %s", a["id"], cand["name"], exc)
                     continue
-                await bose.set_volume(min(START_VOLUME, target))
+                await _retry(bose.set_volume, min(START_VOLUME, target))
                 if await _playing(START_WAIT):
                     played = cand
                     break
@@ -179,21 +213,16 @@ async def ring(a: dict, at: float) -> None:
                 _result(a, False, "No station would start", at)
                 return
             log.info("Alarm %s on %s: playing %s", a["id"], h, played["name"])
-            vol = min(START_VOLUME, target)
-            for i in range(1, RAMP_STEPS + 1):
-                await asyncio.sleep(ramp / RAMP_STEPS)
-                src, play = await _status()
-                if src != "LOCAL_INTERNET_RADIO" or play not in ("PLAY_STATE", "BUFFERING_STATE"):
-                    break          # stopped, switched off or to something else: leave it be
-                new = round(vol + (target - vol) * i / RAMP_STEPS)
-                await bose.set_volume(new)
+            risen = await _raise_volume(target, ramp)
             msg = "Played" if played is st else f"{st['name']} didn't start, played {played['name']}"
-            _result(a, True, msg, at)
+            if not risen:      # it plays, but too quietly to count as a wake-up
+                msg += ", but the volume may have stayed low (the speaker stopped answering)"
+            _result(a, risen, msg, at)
         except asyncio.CancelledError:
             raise
         except Exception as exc:
             log.error("Alarm %s on %s failed: %s", a["id"], h, exc)
-            _result(a, False, "Speaker unreachable" if _unreachable(exc) else f"Failed: {exc}", at)
+            _result(a, False, "Speaker unreachable" if isinstance(exc, bose.SpeakerUnreachable) else f"Failed: {exc}", at)
         finally:
             _running.pop(a["id"], None)
             _save()

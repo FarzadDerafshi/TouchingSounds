@@ -8,12 +8,17 @@ _Empty._
 
 ## Next
 
-- **An arrival that failed (2026-12-24, 19:57, home).** The app reported "You arrived: Speaker
-  unreachable". The speaker had answered the first check, then a later call failed. The
-  radio did start, so most likely one dropped call during the volume rise ended it: the
-  rise stops there (radio left quiet) and a playing radio is reported as failed. Fix to
-  make: in `alarm.ring`, retry a dropped call after the start, and don't report "unreachable"
-  once the station plays. Alarms use the same code, so a morning alarm could stay quiet.
+- **Release 1.11.2** (the 2026-12-24 failed arrival; see the changelog) and watch the next
+  arrivals and alarms.
+- **Power FM doesn't play any more.** Reported by Farzad on 2026-12-25; cause unknown, not looked at
+  yet. Next after 1.11.2. First checks: does the saved stream address
+  (`listen.powerapp.com.tr` / `live.powerapp.com.tr`, HLS, so through `/relay`) still answer, has
+  the station moved it, and does it fail on *This phone* too or only on the speakers.
+- **iPhone lock-screen pause on *This phone*.** Reported 2026-12-13: after Pause on the
+  iPhone lock screen, the station disappears and Play starts something else on the phone.
+  Fine on the Samsung tablet. 1.9.1 tries a fix (keeps the lock-screen info unchanged while
+  paused); if the iPhone still loses it after 1.9.1 is live, look at it when there's time.
+  Moved up from Later on 2026-12-25 (Farzad): after Power FM.
 - **Watch the first real arrivals and departures** (1.11), home and office. On 2026-12-23
   arriving home and leaving the office both worked. Live and set up on
   2026-12-22, Home Assistant included ([HOME-ASSISTANT.md](HOME-ASSISTANT.md)). Known: the iPhone reported leaving
@@ -69,11 +74,6 @@ _Empty._
 - Lock-screen media controls on phones for the speakers (Media Session API). Done for
   *This phone* (1.8.0); for a speaker probably not feasible, since phones only show these
   controls while the page itself plays audio.
-- **iPhone lock-screen pause on *This phone*.** Reported 2026-12-13: after Pause on the
-  iPhone lock screen, the station disappears and Play starts something else on the phone.
-  Fine on the Samsung tablet. 1.9.1 tries a fix (keeps the lock-screen info unchanged while
-  paused); if the iPhone still loses it after 1.9.1 is live, look at it when there's time.
-  Not urgent (Farzad, 2026-12-13).
 - Link your own Spotify to the adapter (its previous owner's login was removed).
 - Group the two speakers (multiroom), if the firmware allows it across the tunnel.
 - **Speakers without a VPN (only if this ever becomes a product).** Asked 2026-11-05: could

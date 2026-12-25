@@ -4,6 +4,22 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.11.2] — 2026-12-25  **A dropped call no longer fails an arrival or alarm**
+
+Not released yet. Tested against the fake speaker only, with dropouts at the start, around
+the station's selection and during the volume rise.
+
+### Fixed
+- When the speaker missed a single call while the volume was rising, the rise stopped there,
+  so the radio stayed quiet, and the app reported "Speaker unreachable" although it was
+  playing (most likely what happened arriving home on 2026-12-24). Calls that get no answer
+  are now tried again, and the volume carries on from where it was. Alarms use the same
+  code, so they're fixed too.
+- If the speaker stops answering for good during the rise, the app says that the station
+  played but the volume may have stayed low.
+
+---
+
 ## [1.11.1] — 2026-12-22  **Settings changed the wrong speaker**
 
 Live since 2026-12-22.

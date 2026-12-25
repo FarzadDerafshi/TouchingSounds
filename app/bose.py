@@ -195,23 +195,28 @@ class BoseError(RuntimeError):
     """Wraps any speaker-communication failure with a human-readable message."""
 
 
+class SpeakerUnreachable(BoseError):
+    """No answer from the speaker: a dropped call, as opposed to one it refused."""
+
+
 # ── HTTP transport (proprietary API on port 8090) ─────────────────────────────
 
 def _classify(exc: Exception, url: str) -> BoseError:
     if isinstance(exc, httpx.ConnectError):
-        return BoseError(
+        return SpeakerUnreachable(
             f"Cannot connect to speaker at {url}. "
             "Check BOSE_HOST/PORT and that the speaker is on the network."
         )
     if isinstance(exc, httpx.ConnectTimeout):
-        return BoseError(f"Connection to {url} timed out.")
+        return SpeakerUnreachable(f"Connection to {url} timed out.")
     if isinstance(exc, httpx.ReadTimeout):
-        return BoseError(f"Speaker at {url} connected but did not respond in time.")
+        return SpeakerUnreachable(f"Speaker at {url} connected but did not respond in time.")
     if isinstance(exc, httpx.HTTPStatusError):
         return BoseError(
             f"Speaker returned HTTP {exc.response.status_code} for {exc.request.url}."
         )
-    return BoseError(f"{type(exc).__name__}: {exc}")
+    kind = SpeakerUnreachable if isinstance(exc, httpx.TransportError) else BoseError
+    return kind(f"{type(exc).__name__}: {exc}")
 
 
 async def _get(path: str) -> str:
