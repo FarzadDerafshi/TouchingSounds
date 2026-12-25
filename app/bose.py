@@ -355,6 +355,21 @@ def orion_location(stream_url: str, name: str, image_url: str = "") -> str:
     return f"/station?data={quote(data, safe='')}"
 
 
+# Stations that moved: saved favorites, presets, alarms and the speaker's own
+# recents keep the old address, so it is translated wherever one is read.
+_MOVED = (
+    # Power FM, December 2026 (their other channels kept their names).
+    (re.compile(r"^(https?://(?:listen|live)\.powerapp\.com\.tr)/powerfm/", re.I), r"\1/powerfmadver/"),
+)
+
+
+def current_url(url: str) -> str:
+    """The station's present address, for a saved one that may have moved."""
+    for old, new in _MOVED:
+        url = old.sub(new, url)
+    return url
+
+
 def decode_orion_data(data: str) -> dict:
     """
     Inverse of orion_location's data parameter -> {name, imageUrl, streamUrl}.
@@ -368,6 +383,7 @@ def decode_orion_data(data: str) -> dict:
         raise ValueError(f"Bad station data: {exc}") from exc
     if not isinstance(station, dict) or "streamUrl" not in station:
         raise ValueError("Bad station data: no streamUrl")
+    station["streamUrl"] = current_url(str(station["streamUrl"]))
     return station
 
 

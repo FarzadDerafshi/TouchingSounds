@@ -154,7 +154,9 @@ def feed_for(url: str):
     """The station feed for a stream URL, as (function, argument), or None."""
     m = _POWER.match(url)
     if m:
-        return _power_feed, m.group(1).lower()
+        slug = m.group(1).lower()
+        # Power FM's stream was renamed, its page (and so its feed) wasn't.
+        return _power_feed, "powerfm" if slug == "powerfmadver" else slug
     if re.match(r"^https?://(voyagewmp\.radyotvonline\.com|live\.dgn\.net\.tr/stream_origin/voyage)/", url, re.I):
         return _voyage_feed, None
     return None

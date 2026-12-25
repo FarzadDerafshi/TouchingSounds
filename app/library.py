@@ -69,9 +69,14 @@ def _read_list(path: str) -> list[dict]:
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
-        return data if isinstance(data, list) else []
     except (OSError, ValueError):
         return []
+    if not isinstance(data, list):
+        return []
+    for s in data:
+        if s.get("url"):
+            s["url"] = bose.current_url(s["url"])
+    return data
 
 
 def _write_list(path: str, items: list[dict]) -> None:

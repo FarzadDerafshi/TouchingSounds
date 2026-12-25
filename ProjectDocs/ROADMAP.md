@@ -8,17 +8,13 @@ _Empty._
 
 ## Next
 
-- **Release 1.11.2** (the 2026-12-24 failed arrival; see the changelog) and watch the next
-  arrivals and alarms.
-- **Power FM doesn't play any more.** Reported by Farzad on 2026-12-25; cause unknown, not looked at
-  yet. Next after 1.11.2. First checks: does the saved stream address
-  (`listen.powerapp.com.tr` / `live.powerapp.com.tr`, HLS, so through `/relay`) still answer, has
-  the station moved it, and does it fail on *This phone* too or only on the speakers.
+- **Release 1.11.3** (includes 1.11.2, the 2026-12-24 failed arrival; see the changelog), try
+  Power FM on a real speaker, and watch the next arrivals and alarms.
 - **iPhone lock-screen pause on *This phone*.** Reported 2026-12-13: after Pause on the
   iPhone lock screen, the station disappears and Play starts something else on the phone.
   Fine on the Samsung tablet. 1.9.1 tries a fix (keeps the lock-screen info unchanged while
   paused); if the iPhone still loses it after 1.9.1 is live, look at it when there's time.
-  Moved up from Later on 2026-12-25 (Farzad): after Power FM.
+  Moved up from Later on 2026-12-25 (Farzad): next.
 - **Watch the first real arrivals and departures** (1.11), home and office. On 2026-12-23
   arriving home and leaving the office both worked. Live and set up on
   2026-12-22, Home Assistant included ([HOME-ASSISTANT.md](HOME-ASSISTANT.md)). Known: the iPhone reported leaving

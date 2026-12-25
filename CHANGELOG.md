@@ -4,6 +4,18 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.11.3] — 2026-12-25  **Power FM plays again**
+
+Not released yet. Tested with the real station and the fake speaker: relay, song title and cover.
+
+### Fixed
+- Power FM renamed its stream (`powerfm` → `powerfmadver`) and the old address stopped
+  working. Saved favorites, presets, alarms and recent stations keep working: the app
+  translates the old address wherever it reads one (`_MOVED` in `app/bose.py`, the place to
+  add the next station that moves). Power Türk kept its address.
+
+---
+
 ## [1.11.2] — 2026-12-25  **A dropped call no longer fails an arrival or alarm**
 
 Not released yet. Tested against the fake speaker only, with dropouts at the start, around
