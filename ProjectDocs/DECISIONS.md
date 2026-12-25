@@ -5,6 +5,17 @@ Why things are built the way they are, not what they do (that's
 
 ---
 
+## 2026-12-26 — 1.11.4: silence while paused, to keep the iPhone's lock screen
+
+**Finding:** iOS gives the lock screen to another active player (an Apple TV remote) as soon as
+a page's audio pauses. The page's lock-screen info and `playbackState` don't prevent that.
+
+**Decision:** on iPhone and iPad, a silent looping track plays while the radio is paused. It
+isn't muted, because WebKit leaves muted audio off the lock screen. It ends when the radio
+plays again, on Stop, or after 10 minutes (battery, and other apps get the lock screen back).
+
+**Cost:** for those 10 minutes the phone counts as playing audio.
+
 ## 2026-12-22 — Home Assistant reports the position, TouchingSounds decides
 
 **Problem:** the radio should start when Farzad arrives and stop after he leaves, at two places.

@@ -4,9 +4,22 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.11.4] — 2026-12-26  **iPhone: pausing should keep the lock screen**
+
+Not released yet. Tested in desktop Chrome posing as an iPhone; whether iOS plays along can
+only be seen on a real iPhone.
+
+### Fixed
+- Pausing *This phone* on an iPhone handed the lock screen to the next app at once (on
+  2026-12-25 the Apple TV remote), and the station was gone. While paused, the app now plays a
+  silent track for up to 10 minutes, so that iOS keeps our controls. If iOS shows a pause
+  button meanwhile, it resumes the radio. iPhone and iPad only.
+
+---
+
 ## [1.11.3] — 2026-12-25  **Power FM plays again**
 
-Not released yet. Tested with the real station and the fake speaker: relay, song title and cover.
+Live since 2026-12-25 (`9c4cb0b`); Farzad confirmed Power FM plays.
 
 ### Fixed
 - Power FM renamed its stream (`powerfm` → `powerfmadver`) and the old address stopped
@@ -18,7 +31,7 @@ Not released yet. Tested with the real station and the fake speaker: relay, song
 
 ## [1.11.2] — 2026-12-25  **A dropped call no longer fails an arrival or alarm**
 
-Not released yet. Tested against the fake speaker only, with dropouts at the start, around
+Live since 2026-12-25 with 1.11.3. Tested against the fake speaker only, with dropouts at the start, around
 the station's selection and during the volume rise.
 
 ### Fixed

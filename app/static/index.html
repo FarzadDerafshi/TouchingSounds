@@ -1142,6 +1142,49 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   // iPhones ignore the volume set by a web page: use the phone's buttons there.
   const canSetVolume = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
 
+  // iPhone and iPad give the lock screen to the next app (an Apple TV remote,
+  // say) the moment a page pauses its audio. So while the radio is paused there,
+  // a silent track plays for up to HOLD_MAX, which keeps our controls (1.11.4).
+  // It can't be muted: iOS leaves muted audio off the lock screen.
+  const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  const HOLD_MAX = 10 * 60000;
+  let holdAudio = null, holding = false, holdTimer = null;
+
+  function silentWav(seconds) {
+    const rate = 8000, n = rate * seconds, v = new DataView(new ArrayBuffer(44 + n));
+    const text = (at, t) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+    text(0, 'RIFF'); v.setUint32(4, 36 + n, true); text(8, 'WAVEfmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    text(36, 'data'); v.setUint32(40, n, true);
+    new Uint8Array(v.buffer, 44).fill(128);      // 8-bit silence
+    return new Blob([v.buffer], { type: 'audio/wav' });
+  }
+
+  // Called from a tap, which is what lets iOS play it later without one.
+  function holdPrepare() {
+    if (!IS_IOS || holdAudio) return;
+    holdAudio = new Audio(URL.createObjectURL(silentWav(30)));
+    holdAudio.loop = true;
+    holdAudio.load();
+  }
+
+  function holdStart() {
+    if (!holdAudio || holding) return;
+    holding = true;
+    holdAudio.play().catch(() => holdEnd());     // refused: an ordinary pause
+    // Checked every so often rather than one long timer, which a locked phone may delay.
+    holdTimer = setInterval(() => { if (Date.now() - pausedAt > HOLD_MAX) holdEnd(); }, 15000);
+  }
+
+  function holdEnd() {
+    if (!holding) return;
+    holding = false;
+    clearInterval(holdTimer);
+    holdAudio.pause();
+  }
+
   function applyPhoneMode() {
     document.body.classList.toggle('phone-mode', phoneMode());
     document.body.classList.toggle('no-vol', !canSetVolume);
@@ -1175,6 +1218,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   const isSaved = url => [...favorites, ...recentList, ...presets].some(x => x.url === url);
 
   function phonePlay(st) {
+    holdPrepare();
     if (st !== phoneSt) phoneSong = null;
     phoneSt = st;
     // Live radio: always (re)connect, never resume an old buffer.
@@ -1185,6 +1229,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   }
 
   function phoneStop() {
+    holdEnd();
     phoneAudio.pause();
     phoneAudio.removeAttribute('src');
     phoneAudio.load();
@@ -1197,7 +1242,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     if (e && e.name === 'AbortError') return;     // replaced by another station
     if (!phoneSt) return;
     if (e && e.name === 'NotAllowedError') {       // the phone wants a tap first
-      stopTuning(); toast('Tap play to start'); refresh(); return;
+      holdEnd(); stopTuning(); toast('Tap play to start'); refresh(); return;
     }
     toast(`${phoneSt.name} won't play on ${PHONE_NAME.toLowerCase()}`, true);
     stopTuning();
@@ -1206,6 +1251,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     refresh();
   }
   phoneAudio.addEventListener('error', () => phoneFailed());
+  phoneAudio.addEventListener('playing', holdEnd);   // only now: no gap for another app to step into
   ['playing', 'pause', 'waiting'].forEach(ev => phoneAudio.addEventListener(ev, () => { if (phoneMode()) refresh(); }));
 
   function phoneKey(name) {
@@ -1216,7 +1262,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
       else if (phoneAudio.src && Date.now() - pausedAt < 60000) phoneAudio.play().catch(phoneFailed);
       else phonePlay(phoneSt);
     }
-    else if (name === 'PAUSE') { pausedAt = Date.now(); phoneAudio.pause(); }
+    else if (name === 'PAUSE') { pausedAt = Date.now(); holdStart(); phoneAudio.pause(); }
     else if (name === 'STOP') { phoneStop(); current = null; }
     else if (name === 'MUTE') phoneAudio.muted = !phoneAudio.muted;
     else if (name.startsWith('PRESET_')) {
@@ -1246,7 +1292,8 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     const ms = navigator.mediaSession;
     try {
       ms.setActionHandler('play', () => phoneKey('PLAY'));
-      ms.setActionHandler('pause', () => phoneKey('PAUSE'));
+      // While the silent track plays, iOS may still show a pause button: it means play then.
+      ms.setActionHandler('pause', () => phoneKey(holding && phoneAudio.paused ? 'PLAY' : 'PAUSE'));
       ms.setActionHandler('stop', () => phoneKey('STOP'));
     } catch {}
   }
