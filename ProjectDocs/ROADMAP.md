@@ -22,6 +22,14 @@ _Empty._
 - **Clear a preset slot** from the app. Not done yet because the firmware's remove-preset
   call hasn't been verified on this speaker; slots can be overwritten meanwhile.
 
+- **Home SoundTouch 20 dropped off the network again, 2026-12-26 evening**, despite that day's
+  04:00 restart: it answered 2 of 16 connection tries while the home router answered 32 of 32,
+  with "Excellent" 5 GHz signal. *Restart now* failed twice, worked the third time, and then
+  31 of 31 tries were fine on the same Wi-Fi, so probably the speaker, not the Wi-Fi. If it
+  comes back soon after a restart, try 2.4 GHz.
+- **Reconnect on *This phone*** (idea, not decided): when the audio fails, the app drops the
+  station at once (`phoneFailed` in `index.html`). It could keep it, show "Reconnecting" and
+  retry for a minute or two, for short gaps in mobile data.
 - **Watch the nightly restart on the home SoundTouch 20** (1.10.0). *Restart now* worked on
   2026-12-22 (128 s) and *Restart every night* is on, 04:00. Possible next
   step: restart by itself when the speaker gets slow, day or night. Background: on 2026-12-13 the
@@ -91,6 +99,7 @@ _Empty._
 
 ## Done
 
+- 1.11.5 (2026-12-26, live `9f965ea`, confirmed): Power FM no longer stops after ~20 s on the iPhone.
 - 1.11.4 (2026-12-26, live `1ad56d0`): silence while paused on iPhone; didn't help, see Later.
 - 1.11.3 (2026-12-25, live `9c4cb0b`, confirmed): Power FM plays again after its stream moved.
 - 1.11.2 (2026-12-25, live with 1.11.3): a dropped call no longer fails an arrival or alarm.

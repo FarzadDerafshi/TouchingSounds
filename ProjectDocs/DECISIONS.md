@@ -5,6 +5,16 @@ Why things are built the way they are, not what they do (that's
 
 ---
 
+## 2026-12-26 — 1.11.5: Power group stations use the main playlist
+
+Power FM stopped after 18-26 s on the iPhone, while speakers played it fine. The saved
+`/<station>/256/chunks.m3u8` opens a new session on every refresh, and the session number is part
+of each piece's name, so the same pieces keep changing names (49 times in 45 s; 0 times on
+`/<station>/abr/playlist.m3u8`). The HLS standard forbids that and iPhones stop; ffmpeg, which
+feeds the speakers and Android, doesn't mind. So `_MOVED` rewrites those addresses to the main
+playlist. If another HLS station stops on iPhones only, compare its piece names between two
+refreshes first.
+
 ## 2026-12-26 — 1.11.4: silence while paused, to keep the iPhone's lock screen
 
 **Finding:** iOS gives the lock screen to another active player (an Apple TV remote) as soon as

@@ -6,8 +6,7 @@ All notable changes to TouchingSounds are documented here.
 
 ## [1.11.5] — 2026-12-26  **Power FM no longer stops on the iPhone**
 
-Not released yet. Tested with the real stations and the dev copy; on an iPhone, the new address
-played for 3 minutes in Safari (the app itself not tried there yet).
+Live since 2026-12-26 (`9f965ea`); Farzad confirmed Power FM plays well in the app on the iPhone.
 
 ### Fixed
 - On an iPhone, Power FM stopped after about 20 seconds, every time. The saved address was the
