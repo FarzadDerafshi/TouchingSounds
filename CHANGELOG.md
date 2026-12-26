@@ -4,6 +4,20 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.11.5] — 2026-12-26  **Power FM no longer stops on the iPhone**
+
+Not released yet. Tested with the real stations and the dev copy; on an iPhone, the new address
+played for 3 minutes in Safari (the app itself not tried there yet).
+
+### Fixed
+- On an iPhone, Power FM stopped after about 20 seconds, every time. The saved address was the
+  station's single-quality playlist, which renames the same pieces of audio on every refresh;
+  iPhones don't accept that. The app now uses the station's main playlist, where names stay the
+  same. Applies to all Power group stations, saved ones and search results (`_MOVED` in
+  `app/bose.py`). Speakers and Android weren't affected: they play through our server.
+
+---
+
 ## [1.11.4] — 2026-12-26  **iPhone: pausing should keep the lock screen**
 
 Live since 2026-12-26. **Didn't help on the real iPhone** (Farzad, 2026-12-26): the controls are

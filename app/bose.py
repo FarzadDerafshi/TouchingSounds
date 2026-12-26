@@ -360,6 +360,11 @@ def orion_location(stream_url: str, name: str, image_url: str = "") -> str:
 _MOVED = (
     # Power FM, December 2026 (their other channels kept their names).
     (re.compile(r"^(https?://(?:listen|live)\.powerapp\.com\.tr)/powerfm/", re.I), r"\1/powerfmadver/"),
+    # The whole Power group: a single-quality playlist asked for directly gives its
+    # pieces new names on every refresh (a new session each time), and iPhones stop
+    # after the first ~24 s. The main playlist keeps one session, so names stay.
+    (re.compile(r"^(https?://(?:listen|live)\.powerapp\.com\.tr/[a-z0-9]+)/\d+/chunks\.m3u8(?:\?.*)?$", re.I),
+     r"\1/abr/playlist.m3u8"),
 )
 
 

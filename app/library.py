@@ -108,7 +108,7 @@ def _from_radio_browser(s: dict) -> dict:
     return {
         "id": s.get("stationuuid", ""),
         "name": (s.get("name") or "").strip(),
-        "url": s.get("url_resolved") or s.get("url") or "",
+        "url": bose.current_url(s.get("url_resolved") or s.get("url") or ""),
         "favicon": s.get("favicon") or "",
         "country": s.get("country") or s.get("countrycode") or "",
         "tags": tags,
