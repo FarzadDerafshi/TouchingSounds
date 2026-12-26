@@ -49,7 +49,10 @@ Tip: give the speaker a fixed address in your router, so the server always finds
 **Restart** (speakers list → *Settings*): *Restart now* restarts a speaker that hangs, so you
 don't have to pull the plug; it takes a few minutes. *Restart every night* does it by itself
 at the time you pick. It waits while something is playing or an alarm is near, and skips the
-night if that lasts more than three hours. The result of the last restart is shown there.
+night if that lasts more than three hours. *Restart when it hangs* checks the speaker every
+minute and restarts it by itself, day or night, after several minutes of slow or dropped answers,
+even while it says it's playing; press play again afterwards. It can't help a speaker that is
+unplugged or fully off the network. The result of the last restart is shown there.
 
 **Play when I arrive** and **Switch off when I leave** (also in *Settings*, per speaker) follow
 your phone's position from Home Assistant, which has to be set up once
@@ -89,7 +92,7 @@ light/dark setting, the default), **light** (sun) and **dark** (moon).
   station name moves to the small badge, the song becomes the title with the artist
   under it, and the album cover replaces the logo (the station's logo then sits in the
   cover's corner). It updates by itself when the song changes. Stations that don't
-  publish their songs (e.g. Number One FM, Europa Plus) show the station as before.
+  publish their songs (e.g. Number One FM) show the station as before.
 - **Big cover and sharing:** tap the cover to see it full screen. *Share* sends the
   cover picture with the song, artist and station through your phone's share menu
   (WhatsApp, Messages, …); *WhatsApp* opens WhatsApp with the text only. *Find this

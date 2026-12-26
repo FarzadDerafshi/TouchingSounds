@@ -189,8 +189,10 @@ async def _when_reachable(h: str) -> ET.Element | None:
     for i in range(TRIES):
         if i:
             await asyncio.sleep(TRY_GAP)
-        if maintenance.view(h)["running"]:
-            continue
+        for _ in range(40):              # a restart takes 2-10 minutes: wait for it
+            if not maintenance.view(h)["running"]:
+                break
+            await asyncio.sleep(TRY_GAP)
         with bose.use_device(h):
             try:
                 return ET.fromstring(await bose.now_playing())

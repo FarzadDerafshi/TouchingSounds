@@ -6,7 +6,7 @@ reports the station name as the track.  So the server finds the song itself,
 from one of these, per stream:
 
   * the station's own now-playing feed, for stations known to have one
-    (the Power group, Radyo Voyage), whose streams carry no song data;
+    (the Power group, Radyo Voyage, Europa Plus), whose streams carry no song data;
   * ICY metadata ("StreamTitle") in the stream, which most Icecast and
     Shoutcast stations send: we open the stream with `Icy-MetaData: 1` and
     read the title blocks between the audio.
@@ -21,10 +21,12 @@ while the app is open, not all night while the radio plays.
 """
 
 import asyncio
+import json
 import logging
 import re
 import time
 import unicodedata
+from datetime import datetime, timedelta, timezone
 
 import httpx
 
@@ -150,6 +152,37 @@ async def _voyage_feed(c: httpx.AsyncClient, _):
     return artist, title, "", FEED_POLL
 
 
+_EUROPA = re.compile(r"^https?://(?:ep\d+\.(?:streamr|hostingradio)\.ru[:/]|hls-[\w-]*europaplus\.emgsound\.ru/11/)", re.I)
+_MOSCOW = timezone(timedelta(hours=3))
+
+
+async def _europa_feed(c: httpx.AsyncClient, _):
+    """The day's songs, newest first: up to 500 kB, so only the first one is read."""
+    now = datetime.now(_MOSCOW)
+    text = ""
+    async with c.stream("GET", "https://meta.hostingradio.ru/emg/europaplus/history",
+                        params={"format": "native", "types": 3, "order": "desc",
+                                "date": now.strftime("%Y-%m-%d")}) as r:
+        r.raise_for_status()
+        async for part in r.aiter_text():
+            text += part
+            start = text.find("{")
+            if start >= 0:
+                try:
+                    s, _end = json.JSONDecoder().raw_decode(text, start)
+                    break
+                except ValueError:
+                    pass                      # not all of it yet
+            if len(text) > 50_000:
+                return None
+        else:
+            return None                       # no song yet today
+    age = (now - datetime.fromisoformat(s["startTime"])).total_seconds()
+    if age > 10 * 60:                         # news, a show: no song now
+        return None
+    return _clean(s.get("artist", "")), _clean(s.get("title", "")), s.get("coverImageUrl600") or "", FEED_POLL
+
+
 def feed_for(url: str):
     """The station feed for a stream URL, as (function, argument), or None."""
     m = _POWER.match(url)
@@ -159,6 +192,8 @@ def feed_for(url: str):
         return _power_feed, "powerfm" if slug == "powerfmadver" else slug
     if re.match(r"^https?://(voyagewmp\.radyotvonline\.com|live\.dgn\.net\.tr/stream_origin/voyage)/", url, re.I):
         return _voyage_feed, None
+    if _EUROPA.match(url):
+        return _europa_feed, None
     return None
 
 

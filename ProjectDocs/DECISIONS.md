@@ -5,6 +5,21 @@ Why things are built the way they are, not what they do (that's
 
 ---
 
+## 2026-12-26 — 1.12.0: restart a speaker when it hangs
+
+The nightly restart wasn't enough: on 2026-12-26 the home SoundTouch 20 hung 15 hours after one. It
+answered 2 of 16 connection tries while its router answered all, and a restart cured it.
+
+- **What counts as hung:** 6 bad checks of the last 10, one a minute, with either 4 slow answers
+  (over 3 s; normal is 0.1-0.3 s) or at least two separate gaps. One long gap is an unplugged
+  speaker or a power cut, which a restart can't help.
+- **The router** (guessed as .1 in the speaker's network) is checked too. If it normally answers and
+  now doesn't, the network or VPN is down and the checks don't count. A router that never answers
+  is ignored, so then a flapping VPN could cause a needless restart; the limits keep that rare.
+- **It restarts even if the speaker says it's playing**, because a hung one can say so for hours.
+  The station isn't started again afterwards.
+- **Limits** (one in 3 hours, three a day): a broken speaker shouldn't restart all day.
+
 ## 2026-12-26 — 1.11.5: Power group stations use the main playlist
 
 Power FM stopped after 18-26 s on the iPhone, while speakers played it fine. The saved
@@ -152,7 +167,8 @@ mock-up: the "1.5 proposal: guided speaker setup" doc (2026-10-22).
 **Findings:** the speaker reports only the station. Of the user's stations, only some
 Icecast ones put a title in the stream (ICY); Radyo Voyage, Europa Plus, Детское радио
 (101.ru) send empty titles, and the HLS ones (Power FM, Number One) none at all.
-Power FM and Radyo Voyage do have now-playing feeds behind their own web players.
+Power FM and Radyo Voyage do have now-playing feeds behind their own web players. Europa Plus's
+was found on 2026-12-26: `meta.hostingradio.ru/emg/europaplus/history` (needs `date`, Moscow time).
 
 **Decision:** per stream, a known station feed first, else ICY. Feeds are undocumented
 endpoints of the stations' sites, so they may change; a failing feed just means no

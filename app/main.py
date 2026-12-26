@@ -186,6 +186,7 @@ class AlarmBody(BaseModel):
 
 class MaintenanceBody(BaseModel):
     enabled: bool | None = None
+    auto: bool | None = None         # restart when it hangs
     time: str | None = None          # "HH:MM", in tz
     tz: str | None = None
 

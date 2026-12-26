@@ -107,7 +107,7 @@ If a press doesn't end up on our station within 3 s, it selects the station itse
 | `sleep.py` | Sleep timer per device: fade out over the last minute, standby, volume back. In memory. |
 | `alarm.py` | Alarms per device: a 15 s clock rings due alarms (quiet start, station, volume rise over 90 s, preset backups) and records the outcome. Stored in `data/alarms.json`; times in the zone of the phone that set them. |
 | `clock.py` | Speaker clocks: every 15 min (and when a speaker is added) compares the time each speaker shows with the real time in our zone (`TS_TIME_ZONE`, else the phone's) and, if off, sets the speaker to a fixed-offset zone such as `Etc/GMT-3`. Also sets a wrong UTC time over the root shell (not on `fresh` speakers). `/api/clock`, `/api/clock/zone`. |
-| `maintenance.py` | Restart per device, nightly or now: busy checks, up to three restart commands (shell `reboot`, console `sys reboot`, shell `reboot -f`), wait for its return, clock check. `/api/maintenance`, `/api/maintenance/restart`. |
+| `maintenance.py` | Restart per device, nightly, now or when it hangs (a check every minute): busy checks, up to three restart commands (shell `reboot`, console `sys reboot`, shell `reboot -f`), wait for its return, uptime and clock check, up to three tries. `/api/maintenance`, `/api/maintenance/restart`. |
 | `arrival.py` | Plays on arrival and switches off after leaving, per speaker, from the positions Home Assistant posts to `/api/presence` (LAN only). Settings and test: `/api/arrival`, `/api/arrival/test`. Plays through `alarm.ring`. See [HOME-ASSISTANT.md](HOME-ASSISTANT.md). |
 | `marge.py` | marge stand-in, per device: account, sources, presets, recents, provider settings, the "no software update" reply. Takes the Sources.xml snapshot. |
 | `setup.py` | The speakers wizard's API (`/api/setup/*`): discovery (port-8090 sweep), the speaker's Wi-Fi scan and join, the takeover job (console redirect + restart), finish (name, presets, test sound), remove. |
@@ -128,7 +128,7 @@ device has the same files in `data/devices/<ip>/`. Favorites and history are sha
 | `history.json` | Last 30 stations played from the app. |
 | `clock.json` | The time zone of the phone that last opened the app (speaker clocks follow it unless `TS_TIME_ZONE` is set). |
 | `alarms.json` | All alarms (every device; each names its device). Next ring time and last outcome included. |
-| `maintenance.json` | Nightly restart settings per device, next run and last outcome. |
+| `maintenance.json` | Restart settings per device (nightly, when it hangs), next run, last outcome and the last 10 automatic restarts. |
 | `arrival.json` | Arrival settings per speaker, and where the owner was last reported (a zone, or away). |
 | `recents.json` | Recents as reported by the speaker to marge. |
 | `devices.json` | The speakers: address and setup route (`fresh`). The first is the primary. |

@@ -2515,7 +2515,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
         const key = JSON.stringify(m);
         if (key === shown) return;      // don't redraw under an open time picker
         shown = key;
-        const steps = { restarting: 'Restarting…', starting: 'Waiting for it to come back…', clock: 'Checking its clock…' };
+        const steps = { reaching: 'Waiting for a connection…', restarting: 'Restarting…', starting: 'Waiting for it to come back…', clock: 'Checking its clock…' };
         const last = m.last ? `<div class="wz-info ${m.last.ok ? 'ok' : 'danger'}">${m.last.ok ? WZ_I.check : WZ_I.warn}
           <span>Last restart, ${whenText(m.last.at)}: ${esc(m.last.msg)}</span></div>` : '';
         box.innerHTML = `
@@ -2526,6 +2526,9 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
             ${m.enabled ? `<div class="wz-row"><div class="grow"><div class="t">Time</div>
               <div class="s wrap">Waits while it's playing or an alarm is near</div></div>
               <input type="time" id="mt-time" class="wz-mini" value="${esc(m.time)}" aria-label="Restart time" required></div>` : ''}
+            <div class="wz-row"><div class="grow"><div class="t">Restart when it hangs</div>
+              <div class="s wrap">${m.autos.length ? `Last time: ${whenText(m.autos[m.autos.length - 1].at)}` : 'Day or night, even while it says it\'s playing'}</div></div>
+              <label class="switch"><input type="checkbox" id="mt-auto" aria-label="Restart when it hangs" ${m.auto ? 'checked' : ''}><span></span></label></div>
           </div>
           ${m.running
             ? `<div class="wz-card wz-row"><span class="wz-spin" aria-hidden="true"></span><div class="grow">
@@ -2537,6 +2540,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
           draw(r || m);
         };
         $('mt-on').onchange = e => save({ enabled: e.target.checked });
+        $('mt-auto').onchange = e => save({ auto: e.target.checked });
         if ($('mt-time')) $('mt-time').onblur = e => { if (e.target.value && e.target.value !== m.time) save({ time: e.target.value }); };
         if ($('mt-now')) $('mt-now').onclick = async e => {
           const b = e.currentTarget;

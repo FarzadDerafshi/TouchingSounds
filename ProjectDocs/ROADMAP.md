@@ -8,6 +8,8 @@ _Empty._
 
 ## Next
 
+- **Release 1.12.0** (restart when it hangs), switch it on for the home SoundTouch 20, and watch
+  whether it catches the next hang.
 - **Watch the next arrivals and alarms** on 1.11.2 or later (the 2026-12-24 failed arrival).
 - **Watch the first real arrivals and departures** (1.11), home and office. On 2026-12-23
   arriving home and leaving the office both worked. Live and set up on
@@ -67,8 +69,8 @@ _Empty._
   that's handled, a reset primary is set up again by restarting the container; and its
   root-shell route needs `remote_services`, which a reset may turn off.
 - Alarm snooze, and a gentler wake-up option (longer rise).
-- Song titles for Number One FM and Europa Plus, if a now-playing source turns up
-  (Europa Plus's site API has a playlist call that came back empty).
+- Song titles for Number One FM, if a now-playing source turns up. Looked again on 2026-12-26:
+  none in its stream or on its player page.
 - Lock-screen media controls on phones for the speakers (Media Session API). Done for
   *This phone* (1.8.0); for a speaker probably not feasible, since phones only show these
   controls while the page itself plays audio.

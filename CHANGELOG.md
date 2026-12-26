@@ -4,6 +4,27 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.12.0] — 2026-12-26  **Restart a speaker when it hangs**
+
+Not released yet. Tested with simulated speakers only.
+
+### Added
+- *Restart when it hangs* in a speaker's *Settings*, off by default. The server checks the
+  speaker every minute and restarts it, day or night, when most of the last 10 checks were slow
+  or the connection kept coming and going. It leaves a speaker alone that is unplugged, whose
+  network is down, that has an alarm due within 15 minutes or a sleep timer running. At most one
+  such restart in 3 hours and three a day.
+- Song titles and covers for Europa Plus, from the station's own song list.
+
+### Fixed
+- A restart (by hand, nightly or automatic) is now tried up to three times, and waits up to two
+  minutes for a speaker whose connection comes and goes.
+- A speaker that dropped off the network for a moment could pass for restarted. Where the
+  speaker has a root shell, its uptime is now checked.
+- Arriving during a restart: the radio waits for the restart to finish (it gave up after two minutes).
+
+---
+
 ## [1.11.5] — 2026-12-26  **Power FM no longer stops on the iPhone**
 
 Live since 2026-12-26 (`9f965ea`); Farzad confirmed Power FM plays well in the app on the iPhone.
