@@ -4,9 +4,21 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.14.1] — 2026-12-27  **The song's picture comes back after a reconnect**
+
+Not released yet. Tested in Chrome, not yet on an iPhone or in a car.
+
+### Fixed
+- *This phone*: the picture on the lock screen and the car display could stay away after a
+  reconnect, while the title still showed. The app now loads it first, tries again if that fails,
+  and sends it together with the title.
+- *This phone*: after stop, playing the same station again could leave the lock screen empty.
+
+---
+
 ## [1.14.0] — 2026-12-27  **Clear a preset button**
 
-Not released yet. Released together with 1.13.0.
+Live since 2026-12-27 (`3581009`), together with 1.13.0; tested by Farzad.
 
 ### Added
 - *Edit* on the Presets card: tap a preset, then tap it again to clear that button on the speaker.
@@ -15,7 +27,7 @@ Not released yet. Released together with 1.13.0.
 
 ## [1.13.0] — 2026-12-27  **"This phone" reconnects by itself**
 
-Not released on its own; part of 1.14.0. Tested in Chrome, not yet on an iPhone.
+Live since 2026-12-27 as part of 1.14.0; Farzad tested the reconnect on the iPhone.
 
 ### Added
 - *This phone*: when the connection drops, the station stays on screen with *Reconnecting…* and the

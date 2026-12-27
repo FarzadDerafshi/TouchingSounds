@@ -5,6 +5,18 @@ Why things are built the way they are, not what they do (that's
 
 ---
 
+## 2026-12-27 — 1.14.1: lock-screen picture
+
+After a reconnect the car kept the song's title but lost its picture. Not reproduced on an iPhone;
+the likely causes come from WebKit's source:
+
+- `MediaMetadata` loads the picture **once**. If that fails (the signal is only just back), nothing
+  retries, and our app didn't set it again until the next song. So the app loads it first and retries.
+- iOS identifies the picture by its **address**, so sending the same one again may count as nothing
+  new. Each time it gets a new `#n` ending, which doesn't cause another download.
+- Title and picture go out **together** (waiting at most 2.5 s), as some cars may only fetch the
+  picture when the title changes. That's an assumption, not something we measured.
+
 ## 2026-12-27 — 1.14.0: clear a preset button
 
 - The firmware's `/removePreset` (`<preset id="6"></preset>`) works: checked on a Wireless Link

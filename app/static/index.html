@@ -1266,6 +1266,9 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     phoneUnload();
     phoneSt = null;
     phoneSong = null;
+    mediaKey = mediaStation = '';
+    mediaTurn++;                // drops a picture still loading
+    artShown = null;
     if ('mediaSession' in navigator) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }
   }
 
@@ -1380,20 +1383,61 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     setTimeout(refresh, 300);
   }
 
-  let mediaKey = '';
+  // iOS loads the picture once and never tries again if that fails, and it takes a
+  // picture with the same address for one it already has. Cars may only ask for it when
+  // the title changes. So (1.14.1): load it here first, trying again if needed, then
+  // send title and picture together, with a new ending to its address each time.
+  const ART_WAIT = 2500, ART_TRIES = 8;
+  let mediaKey = '', mediaStation = '', mediaTurn = 0, artNo = 0;
+  let artShown = null;        // the last picture that loaded: { src, img } (img keeps it in memory)
   function setMediaSession(song) {
     if (!('mediaSession' in navigator) || !phoneSt) return;
     const key = phoneSt.url + '\n' + phoneNote + '\n' + (song ? song.artist + '\n' + song.title + '\n' + song.cover : '');
     if (key === mediaKey) return;
     mediaKey = key;
-    const pic = (song && song.cover) || phoneSt.favicon;
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: song ? song.title : phoneSt.name,
-      artist: song ? (song.artist || phoneSt.name) : phoneNote || 'TouchingSounds',
-      album: song ? phoneSt.name : '',
-      artwork: pic ? [{ src: location.origin + artUrl(pic), sizes: '512x512' }]
-                   : [{ src: '/static/icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
+    const st = phoneSt, note = phoneNote, turn = ++mediaTurn;
+    const show = art => {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: song ? song.title : st.name,
+        artist: song ? (song.artist || st.name) : note || 'TouchingSounds',
+        album: song ? st.name : '',
+        artwork: art ? [{ src: art, sizes: '512x512' }] : [],
+      });
+    };
+    const newStation = mediaStation !== st.url;
+    mediaStation = st.url;
+    if (newStation) artShown = null;
+    // Reconnecting: there may be no signal to load anything, so keep the picture.
+    if (note) return show(artShown && artShown.src);
+
+    const load = (src, done, failed) => {
+      const img = new Image();
+      const end = ok => {
+        clearTimeout(timer);
+        img.onload = img.onerror = null;
+        if (turn !== mediaTurn) return;
+        if (!ok) return failed();
+        artShown = { src: `${src}#${++artNo}`, img };
+        done();
+        show(artShown.src);
+      };
+      const timer = setTimeout(() => { end(false); img.src = ''; }, 10000);
+      img.onload = () => end(true);
+      img.onerror = () => end(false);
+      img.src = src;
+    };
+    const url = pic => location.origin + (pic ? artUrl(pic) : '/static/icons/icon-512.png');
+    const pic = (song && song.cover) || st.favicon;
+    let tries = 0, shown = false;
+    const next = () => load(url(pic), () => { shown = true; }, () => {
+      tries++;
+      // The station's logo, or ours, until the cover comes through
+      if (tries === 3 && pic) load(url(pic !== st.favicon && st.favicon), () => {}, () => {});
+      if (tries < ART_TRIES) setTimeout(() => { if (turn === mediaTurn) next(); }, Math.min(1000 * 2 ** tries, 30000));
     });
+    if (newStation) show('');
+    else setTimeout(() => { if (turn === mediaTurn && !shown) show(''); }, ART_WAIT);
+    next();
   }
   if ('mediaSession' in navigator) {
     const ms = navigator.mediaSession;
