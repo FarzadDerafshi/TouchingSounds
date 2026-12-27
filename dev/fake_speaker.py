@@ -207,6 +207,12 @@ async def store_preset(request: Request):
     return xml(body)
 
 
+@app.post("/removePreset")
+async def remove_preset(request: Request):
+    S["presets"].pop(ET.fromstring(await request.body()).get("id"), None)
+    return await presets()
+
+
 # -- Fake port-17000 console (FAKE_CONSOLE_PORT) --
 NL = chr(13) + chr(10)
 async def console(reader, writer):

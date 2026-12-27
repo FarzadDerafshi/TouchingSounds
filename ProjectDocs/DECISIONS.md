@@ -5,6 +5,25 @@ Why things are built the way they are, not what they do (that's
 
 ---
 
+## 2026-12-27 — 1.14.0: clear a preset button
+
+- The firmware's `/removePreset` (`<preset id="6"></preset>`) works: checked on a Wireless Link
+  Adapter, where it emptied only that slot. The app reads the presets again afterwards, to be sure.
+- **Speaker first, then our file**, so a speaker that doesn't answer keeps its preset in both places.
+- **A default from `PRESET_N_URL`** that was cleared is kept as `null` in `presets.json`; otherwise
+  the next start would put it back.
+- **A second tap instead of an undo:** a Spotify preset can't be put back by the app.
+
+## 2026-12-27 — 1.13.0: "This phone" reconnects by itself
+
+- **Only a station that has played** (or a phone that is offline) is retried. One that fails straight
+  away gets the old "won't play" message, since trying again rarely helps.
+- **What counts as dropped:** an audio error, the stream ending, or no progress for 10 s.
+- **Two minutes**, then it stays paused: radio starting by itself much later would be a surprise.
+  For the same reason, a pause by the phone itself (a call, headphones out) is never undone.
+- **The silent track from 1.11.4** plays during the retries on iPhone, because iOS puts a locked page
+  without sound to sleep. Whether that's enough with the screen locked needs a real iPhone.
+
 ## 2026-12-26 — 1.12.0: restart a speaker when it hangs
 
 The nightly restart wasn't enough: on 2026-12-26 the home SoundTouch 20 hung 15 hours after one. It

@@ -4,6 +4,30 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.14.0] — 2026-12-27  **Clear a preset button**
+
+Not released yet. Released together with 1.13.0.
+
+### Added
+- *Edit* on the Presets card: tap a preset, then tap it again to clear that button on the speaker.
+
+---
+
+## [1.13.0] — 2026-12-27  **"This phone" reconnects by itself**
+
+Not released on its own; part of 1.14.0. Tested in Chrome, not yet on an iPhone.
+
+### Added
+- *This phone*: when the connection drops, the station stays on screen with *Reconnecting…* and the
+  app tries again for two minutes. It also notices a stream that goes quiet without an error.
+  After that the station stays, paused, and play connects again.
+
+### Fixed
+- *This phone*: the pause button now works while the station is still loading.
+- *This phone*: losing the connection while paused no longer clears the station.
+
+---
+
 ## [1.12.0] — 2026-12-26  **Restart a speaker when it hangs**
 
 Live since 2026-12-27 (`95a6b13`). The restart was tested with simulated speakers only; it hasn't

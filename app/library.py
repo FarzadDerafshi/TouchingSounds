@@ -284,6 +284,20 @@ async def put_preset(slot: int, body: PresetBody):
     return {"ok": True}
 
 
+@router.delete("/api/presets/{slot}")
+async def delete_preset(slot: int):
+    """Empty preset button 1-6, on the speaker and in presets.json."""
+    if not 1 <= slot <= 6:
+        raise HTTPException(400, detail="Preset slot must be 1-6")
+    try:
+        await bose.remove_preset(slot)
+    except (BoseError, Exception) as exc:
+        log.error("preset %d clear failed: %s", slot, exc)
+        raise HTTPException(502, detail=str(exc))
+    marge.clear_preset(bose.host(), str(slot))
+    return {"ok": True}
+
+
 async def sync_presets_for(h: str) -> None:
     """Push device `h`'s preset set (saved presets, plus env defaults on the primary)."""
     with bose.use_device(h):

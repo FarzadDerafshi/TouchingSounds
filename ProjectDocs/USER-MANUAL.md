@@ -81,7 +81,8 @@ light/dark setting, the default), **light** (sun) and **dark** (moon).
   then play on the phone, and the lock screen shows the station, the song and play/pause.
   On iPhone use the phone's volume buttons. Every saved station plays, at home and away;
   the server passes on the ones a phone can't play directly. Pick a speaker again to stop
-  the phone and control that speaker.
+  the phone and control that speaker. If the connection drops, the player shows *Reconnecting…*
+  and tries again for two minutes; after that, tap play to try again.
 
 - Station logo, name and details, with **Favorite** and **Save to preset** buttons when an
   internet-radio station from the app is playing. The glow behind the player takes its
@@ -169,6 +170,9 @@ On any station (search result, favorite, recent, or the one playing) tap
 above). The speaker's physical button plays that
 station from then on, and the speaker shows its name. Long-pressing a button on the
 speaker while a station plays works as well.
+
+To empty a button, tap **Edit** on the Presets card, tap the preset, then tap it again. *Done* goes
+back to playing.
 
 ## Install as an app
 

@@ -227,7 +227,16 @@ def presets(h: str) -> dict[str, dict]:
             "createdOn": _DEFAULT_DATE, "updatedOn": _DEFAULT_DATE,
         }
     out.update(_read_json(_presets_file(h), {}))
-    return out
+    return {slot: p for slot, p in out.items() if p}    # null: a default that was cleared
+
+
+def clear_preset(h: str, slot: str) -> None:
+    """Forget device `h`'s preset. A PRESET_N_URL default is stored as null, or it would return."""
+    stored = _read_json(_presets_file(h), {})
+    stored.pop(slot, None)
+    if bose.device(h).primary and any(str(n) == slot for n in bose.env_presets()):
+        stored[slot] = None
+    _write_text(_presets_file(h), json.dumps(stored, indent=2))
 
 
 def save_preset(h: str, slot: str, name: str, location: str, art: str = "") -> None:
@@ -239,7 +248,7 @@ def save_preset(h: str, slot: str, name: str, location: str, art: str = "") -> N
     stored[slot] = {
         "name": name, "type": "stationurl", "source": src["type"], "sourceId": src["id"],
         "location": location, "art": art,
-        "createdOn": stored.get(slot, {}).get("createdOn", now), "updatedOn": now,
+        "createdOn": (stored.get(slot) or {}).get("createdOn", now), "updatedOn": now,
     }
     _write_text(_presets_file(h), json.dumps(stored, indent=2))
 
@@ -465,9 +474,7 @@ async def delete_preset(account: str, device: str, slot: str):
     h = await _device_host(account, device)
     if not h:
         return _unknown()
-    stored = _read_json(_presets_file(h), {})
-    stored.pop(slot, None)
-    _write_text(_presets_file(h), json.dumps(stored, indent=2))
+    clear_preset(h, slot)
     return Response(status_code=200)
 
 

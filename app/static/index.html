@@ -523,6 +523,12 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
 .btn-preset .nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .btn-preset:disabled { opacity: .45; cursor: default; }
 .btn-preset:disabled:hover { border-color: var(--border); background: var(--surface-2); }
+/* Clearing presets: Edit, tap one, tap again */
+.card-edit { font-size: 12.5px; font-weight: 600; color: var(--accent-hi); padding: 10px 12px; margin: -10px -12px; }
+.btn-preset .px { position: absolute; top: 5px; right: 6px; width: 16px; height: 16px; color: var(--text-dim); }
+.btn-preset.armed { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+.btn-preset.armed .nm, .btn-preset.armed .px { color: var(--red); font-weight: 700; }
+body.phone-mode #preset-edit { display: none; }
 .hint { font-size: 11.5px; color: var(--text-faint); margin-top: 10px; line-height: 1.5; }
 
 /* ── Library ── */
@@ -869,9 +875,10 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     </div>
 
     <div class="card ctl-card">
-      <div class="card-head"><h2 class="card-title">Presets</h2></div>
+      <div class="card-head"><h2 class="card-title">Presets</h2>
+        <button class="card-edit" id="preset-edit" hidden onclick="editPresets(!presetEdit)">Edit</button></div>
       <div class="presets-grid" id="presets-grid"></div>
-      <p class="hint">Tap to play, or tap an empty button to pick a station for it. To change a button, use <b>Save to preset</b> on any station.</p>
+      <p class="hint" id="preset-hint">Tap to play, or tap an empty button to pick a station for it. To change a button, use <b>Save to preset</b> on any station.</p>
     </div>
 
     <div class="card ctl-card" id="source-card" hidden>
@@ -1139,6 +1146,10 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   let phoneSt = null;         // the station the phone plays (or paused)
   let phoneSong = null;       // its last known song
   let pausedAt = 0;           // when the phone was paused
+  let wantPlay = false;       // it should be playing: nobody paused or stopped it
+  let hasPlayed = false;      // this station has played here, so a failure is a dropped connection
+  let retry = null;           // reconnecting: { since, tries, timer, waiting }
+  let phoneNote = '';         // shown under the station while reconnecting, or after giving up
   // iPhones ignore the volume set by a web page: use the phone's buttons there.
   const canSetVolume = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
 
@@ -1149,7 +1160,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   const HOLD_MAX = 10 * 60000;
-  let holdAudio = null, holding = false, holdTimer = null;
+  let holdAudio = null, holding = false, holdTimer = null, holdSince = 0;
 
   function silentWav(seconds) {
     const rate = 8000, n = rate * seconds, v = new DataView(new ArrayBuffer(44 + n));
@@ -1173,9 +1184,10 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   function holdStart() {
     if (!holdAudio || holding) return;
     holding = true;
+    holdSince = Date.now();
     holdAudio.play().catch(() => holdEnd());     // refused: an ordinary pause
     // Checked every so often rather than one long timer, which a locked phone may delay.
-    holdTimer = setInterval(() => { if (Date.now() - pausedAt > HOLD_MAX) holdEnd(); }, 15000);
+    holdTimer = setInterval(() => { if (Date.now() - holdSince > HOLD_MAX) holdEnd(); }, 15000);
   }
 
   function holdEnd() {
@@ -1193,14 +1205,16 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   async function phoneStatus() {
     const st = phoneSt, a = phoneAudio;
     // Paused: keep the last song, so the lock screen doesn't change (1.9.1).
-    if (st && !a.paused) {
+    if (st && !a.paused && !retry) {
       const r = await call('GET', `/api/song?url=${encodeURIComponent(st.url)}&name=${encodeURIComponent(st.name)}`, null, true);
-      if (r) phoneSong = r.song || null;
+      if (r && st === phoneSt) phoneSong = r.song || null;
     }
-    const song = st ? phoneSong : null;
+    if (st !== phoneSt) return phoneStatus();     // changed while we asked
+    const song = st && !phoneNote ? phoneSong : null;
     return {
       source: st ? 'LOCAL_INTERNET_RADIO' : 'INVALID_SOURCE',
-      playStatus: !st ? '' : a.paused ? 'PAUSE_STATE' : a.readyState < 3 ? 'BUFFERING_STATE' : 'PLAY_STATE',
+      note: st ? phoneNote : '',
+      playStatus: !st ? '' : retry ? 'BUFFERING_STATE' : a.paused ? 'PAUSE_STATE' : a.readyState < 3 ? 'BUFFERING_STATE' : 'PLAY_STATE',
       track: '', artist: '', album: '', stationName: st ? st.name : '', art: st ? st.favicon || '' : '',
       volume: String(Math.round(a.volume * 100)), muted: String(a.muted), song, sleep: null, alarm: null,
     };
@@ -1219,20 +1233,37 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
 
   function phonePlay(st) {
     holdPrepare();
+    retryEnd();
+    phoneNote = '';
     if (st !== phoneSt) phoneSong = null;
+    if (!phoneSt || st.url !== phoneSt.url) hasPlayed = false;
     phoneSt = st;
-    // Live radio: always (re)connect, never resume an old buffer.
-    phoneAudio.src = phoneNeedsServer(st.url) ? '/api/listen?url=' + encodeURIComponent(st.url) : st.url;
-    phoneAudio.play().catch(phoneFailed);
+    phoneConnect();
     setMediaSession(null);
     return true;
   }
 
-  function phoneStop() {
-    holdEnd();
+  // Live radio: always (re)connect, never resume an old buffer.
+  function phoneConnect() {
+    const url = phoneSt.url;
+    wantPlay = true;
+    still = 0; movedAt = Date.now();
+    phoneAudio.src = phoneNeedsServer(url) ? '/api/listen?url=' + encodeURIComponent(url) : url;
+    phoneAudio.play().catch(phoneFailed);
+  }
+
+  function phoneUnload() {
     phoneAudio.pause();
     phoneAudio.removeAttribute('src');
     phoneAudio.load();
+  }
+
+  function phoneStop() {
+    wantPlay = false;
+    retryEnd();
+    phoneNote = '';
+    holdEnd();
+    phoneUnload();
     phoneSt = null;
     phoneSong = null;
     if ('mediaSession' in navigator) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }
@@ -1241,17 +1272,85 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   function phoneFailed(e) {
     if (e && e.name === 'AbortError') return;     // replaced by another station
     if (!phoneSt) return;
+    if (!wantPlay) { phoneUnload(); return; }     // lost while paused: play connects again
     if (e && e.name === 'NotAllowedError') {       // the phone wants a tap first
+      wantPlay = false; retryEnd(); phoneNote = '';
       holdEnd(); stopTuning(); toast('Tap play to start'); refresh(); return;
     }
+    if (hasPlayed || retry || navigator.onLine === false) return phoneLost();
     toast(`${phoneSt.name} won't play on ${PHONE_NAME.toLowerCase()}`, true);
     stopTuning();
     phoneStop();
     current = null;
     refresh();
   }
+
+  // ── Reconnecting (1.13) ──
+  // A station that played and then broke off (no signal in a tunnel, say) stays on
+  // screen while the app tries again, for up to RETRY_MAX. On iPhone the silent track
+  // plays meanwhile: without sound, iOS would put a locked page to sleep.
+  const RETRY_MAX = 2 * 60000, STALL_MAX = 10000, TRY_MAX = 15000;
+
+  function phoneLost() {
+    if (retry && retry.waiting) return;            // the next try is already planned
+    if (!retry) {
+      retry = { since: Date.now(), tries: 0, timer: null, waiting: false };
+      phoneNote = 'Reconnecting…';
+      stopTuning();
+      holdStart();
+    } else if (Date.now() - retry.since > RETRY_MAX) return phoneGiveUp();
+    clearTimeout(retry.timer);
+    retry.waiting = true;
+    retry.timer = setTimeout(retryNext, Math.min(1000 * 2 ** retry.tries, 5000));
+    refresh();
+  }
+  function retryNext() {
+    if (!retry) return;
+    clearTimeout(retry.timer);
+    retry.waiting = false;
+    retry.tries++;
+    retry.timer = setTimeout(phoneLost, TRY_MAX);  // no sound by then: try again
+    phoneConnect();
+  }
+  function retryEnd() {
+    if (retry) clearTimeout(retry.timer);
+    retry = null;
+  }
+  // The station stays, paused, so play is all it takes.
+  function phoneGiveUp() {
+    wantPlay = false;
+    retryEnd();
+    phoneNote = 'Connection lost. Tap play to try again';
+    holdEnd();
+    phoneUnload();
+    refresh();
+  }
+
   phoneAudio.addEventListener('error', () => phoneFailed());
-  phoneAudio.addEventListener('playing', holdEnd);   // only now: no gap for another app to step into
+  // A radio station never ends by itself: the connection was closed.
+  phoneAudio.addEventListener('ended', () => { if (phoneSt && wantPlay) phoneLost(); });
+  phoneAudio.addEventListener('playing', () => {
+    holdEnd();                                     // only now: no gap for another app to step into
+    hasPlayed = true;
+    retryEnd();
+    phoneNote = '';
+  });
+  // Paused by the phone itself (a call, headphones unplugged): don't start again.
+  phoneAudio.addEventListener('pause', () => {
+    if (phoneAudio.paused && !phoneAudio.ended && !phoneAudio.error && !retry) wantPlay = false;
+  });
+  phoneAudio.addEventListener('waiting', () => { if (hasPlayed && wantPlay && document.hidden) holdStart(); });
+  window.addEventListener('online', () => { if (retry && retry.waiting) retryNext(); });
+
+  // A connection can also go quiet without any error: watch that the sound moves on.
+  let lastPos = 0, movedAt = 0, still = 0;
+  setInterval(() => {
+    const pos = phoneAudio.currentTime;
+    if (!phoneSt || !wantPlay || !hasPlayed || retry || pos !== lastPos) {
+      lastPos = pos; movedAt = Date.now(); still = 0;
+    } else if (++still >= 2 && Date.now() - movedAt > STALL_MAX) phoneLost();
+  }, 2000);
+
   ['playing', 'pause', 'waiting'].forEach(ev => phoneAudio.addEventListener(ev, () => { if (phoneMode()) refresh(); }));
 
   function phoneKey(name) {
@@ -1259,10 +1358,18 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
       // A short pause resumes the same audio, keeping the lock screen as it is;
       // after a longer one, reconnect to hear the radio as it is now.
       if (!phoneSt) {}
-      else if (phoneAudio.src && Date.now() - pausedAt < 60000) phoneAudio.play().catch(phoneFailed);
+      else if (retry) { if (retry.waiting) retryNext(); }
+      else if (phoneAudio.src && Date.now() - pausedAt < 60000) { wantPlay = true; phoneAudio.play().catch(phoneFailed); }
       else phonePlay(phoneSt);
     }
-    else if (name === 'PAUSE') { pausedAt = Date.now(); holdStart(); phoneAudio.pause(); }
+    else if (name === 'PAUSE') {
+      pausedAt = Date.now();
+      wantPlay = false;
+      if (retry) { retryEnd(); phoneNote = ''; phoneUnload(); }
+      holdStart();
+      holdSince = pausedAt;
+      phoneAudio.pause();
+    }
     else if (name === 'STOP') { phoneStop(); current = null; }
     else if (name === 'MUTE') phoneAudio.muted = !phoneAudio.muted;
     else if (name.startsWith('PRESET_')) {
@@ -1276,13 +1383,13 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   let mediaKey = '';
   function setMediaSession(song) {
     if (!('mediaSession' in navigator) || !phoneSt) return;
-    const key = phoneSt.url + '\n' + (song ? song.artist + '\n' + song.title + '\n' + song.cover : '');
+    const key = phoneSt.url + '\n' + phoneNote + '\n' + (song ? song.artist + '\n' + song.title + '\n' + song.cover : '');
     if (key === mediaKey) return;
     mediaKey = key;
     const pic = (song && song.cover) || phoneSt.favicon;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: song ? song.title : phoneSt.name,
-      artist: song ? (song.artist || phoneSt.name) : 'TouchingSounds',
+      artist: song ? (song.artist || phoneSt.name) : phoneNote || 'TouchingSounds',
       album: song ? phoneSt.name : '',
       artwork: pic ? [{ src: location.origin + artUrl(pic), sizes: '512x512' }]
                    : [{ src: '/static/icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
@@ -1293,7 +1400,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     try {
       ms.setActionHandler('play', () => phoneKey('PLAY'));
       // While the silent track plays, iOS may still show a pause button: it means play then.
-      ms.setActionHandler('pause', () => phoneKey(holding && phoneAudio.paused ? 'PLAY' : 'PAUSE'));
+      ms.setActionHandler('pause', () => phoneKey(holding && !wantPlay ? 'PLAY' : 'PAUSE'));
       ms.setActionHandler('stop', () => phoneKey('STOP'));
     } catch {}
   }
@@ -1326,7 +1433,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
 
   async function togglePlay() {
     if (spk && spk.source === 'STANDBY') return togglePower();   // play in standby = turn on
-    const playing = playStatus === 'PLAY_STATE';
+    const playing = playStatus === 'PLAY_STATE' || (phoneMode() && playStatus === 'BUFFERING_STATE');
     setPlayIcons(!playing);   // show the change now; the next refresh confirms it
     playStatus = playing ? 'PAUSE_STATE' : 'PLAY_STATE';
     await key(playing ? 'PAUSE' : 'PLAY');
@@ -1580,6 +1687,36 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     const res = await call('GET', '/api/presets', null, true);
     if (!res) return;
     presets = res;
+    renderPresets();
+  }
+
+  // Edit: tap a preset, then tap it again to clear that button on the speaker.
+  let presetEdit = false, armedSlot = 0, armTimer = null;
+  const PRESET_HINT = $('preset-hint').innerHTML;
+  function editPresets(on) {
+    presetEdit = on;
+    armPreset(0);
+  }
+  function armPreset(slot) {
+    clearTimeout(armTimer);
+    armedSlot = slot;
+    if (slot) armTimer = setTimeout(() => armPreset(0), 5000);
+    renderPresets();
+  }
+  async function clearPreset(slot) {
+    const name = (presets.find(x => +x.id === slot) || {}).name;
+    armPreset(0);
+    const ok = await call('DELETE', `/api/presets/${slot}`);
+    if (ok) toast(`Preset ${slot} cleared${name ? ': ' + name : ''}`);
+    await loadPresets();
+  }
+
+  function renderPresets() {
+    const any = presets.some(p => p.source);
+    if (!any || phoneMode()) { presetEdit = false; armedSlot = 0; }
+    $('preset-edit').hidden = !any;
+    $('preset-edit').textContent = presetEdit ? 'Done' : 'Edit';
+    $('preset-hint').innerHTML = presetEdit ? 'Tap a preset, then tap it again to clear that button on the speaker.' : PRESET_HINT;
     const grid = $('presets-grid');
     grid.innerHTML = '';
     for (let i = 1; i <= 6; i++) {
@@ -1588,7 +1725,18 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
         (current && p.url ? p.url === current.url : spk.stationName === p.name);
       const filled = p && p.source;
       const btn = presetTile(i, p, playing ? 'current' : (filled ? '' : 'unset'));
-      if (filled) btn.onclick = () => {
+      if (presetEdit) {
+        if (!filled) btn.disabled = true;
+        else {
+          const armed = armedSlot === i;
+          btn.insertAdjacentHTML('beforeend', '<svg class="px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>');
+          btn.classList.toggle('armed', armed);
+          if (armed) btn.querySelector('.nm').textContent = 'Clear?';
+          btn.setAttribute('aria-label', armed ? `Tap again to clear preset ${i}: ${p.name}` : `Clear preset ${i}: ${p.name}`);
+          btn.onclick = () => armed ? clearPreset(i) : armPreset(i);
+        }
+      }
+      else if (filled) btn.onclick = () => {
         if (p.name) startTuning({ name: p.name, favicon: p.favicon || '' });
         key(`PRESET_${i}`);
       };
@@ -1705,6 +1853,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
           sub = 'or the power button in the corner';
         }
       }
+      if (s.note) sub = s.note;
       const songKey = song ? song.artist + '\n' + song.title : '';
       if (songKey !== lastSongKey) {
         lastSongKey = songKey;
@@ -1718,7 +1867,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
       $('source-badge').textContent = badge;
       $('mp-name').textContent = name;
       $('mp-sub').textContent = song ? (song.artist ? `${song.artist} · ${stationName}` : stationName)
-                                     : (SOURCE_LABELS[s.source] || '');
+                                     : (s.note || SOURCE_LABELS[s.source] || '');
       if (song && song.cover && !badCovers.has(song.cover)) setArt(song.cover, { cover: true, badge: stationArt });
       else setArt(stationArt);
       shownSong = song ? { ...song, cover: badCovers.has(song.cover) ? '' : song.cover, station: stationName, stationArt } : null;
@@ -1750,7 +1899,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     renderPower(s.source);
     if (phoneMode() && 'mediaSession' in navigator) {
       setMediaSession(s.song || null);
-      navigator.mediaSession.playbackState = !phoneSt ? 'none' : phoneAudio.paused ? 'paused' : 'playing';
+      navigator.mediaSession.playbackState = !phoneSt ? 'none' : phoneAudio.paused && !retry ? 'paused' : 'playing';
     }
     renderSleep(s.sleep || null);
     renderAlarm(s.alarm || null);
@@ -2336,6 +2485,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     spk = null; current = null; presets = [];
     failCount = 0; everOnline = false; sourcesFor = '';
     cancelAssign(); stopTuning(); renderSleep(null); renderAlarm(null);
+    editPresets(false);
     $('presets-grid').innerHTML = '';
     $('source-card').hidden = true;
     await refresh();
@@ -3087,7 +3237,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     clearInterval(poll);
     if (!document.hidden) { refresh(); poll = setInterval(refresh, 3000); }
     // Screen locked while the phone plays: keep the lock screen's song current.
-    else if (phoneMode() && phoneSt && !phoneAudio.paused) poll = setInterval(refresh, 15000);
+    else if (phoneMode() && phoneSt && wantPlay) poll = setInterval(refresh, 15000);
   });
   window.addEventListener('resize', updateSegIndicator);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

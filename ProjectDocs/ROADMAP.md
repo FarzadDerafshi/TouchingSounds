@@ -21,17 +21,14 @@ _Empty._
   logs. OpenSSH Server on the Office Server (key login only) would allow that.
 - **Browse by genre/country** in Search (radio-browser has tag and country lists), next
   to the name search.
-- **Clear a preset slot** from the app. Not done yet because the firmware's remove-preset
-  call hasn't been verified on this speaker; slots can be overwritten meanwhile.
 
 - **Home SoundTouch 20 dropped off the network again, 2026-12-26 evening**, despite that day's
   04:00 restart: it answered 2 of 16 connection tries while the home router answered 32 of 32,
   with "Excellent" 5 GHz signal. *Restart now* failed twice, worked the third time, and then
   31 of 31 tries were fine on the same Wi-Fi, so probably the speaker, not the Wi-Fi. If it
   comes back soon after a restart, try 2.4 GHz.
-- **Reconnect on *This phone*** (idea, not decided): when the audio fails, the app drops the
-  station at once (`phoneFailed` in `index.html`). It could keep it, show "Reconnecting" and
-  retry for a minute or two, for short gaps in mobile data.
+- **Release 1.14.0** (with 1.13.0): test clearing a preset, and *This phone* reconnecting by itself
+  on the iPhone, above all with the screen locked.
 - **Watch the nightly restart on the home SoundTouch 20** (1.10.0). *Restart now* worked on
   2026-12-22 (128 s) and *Restart every night* is on, 04:00. Restarting
   by itself when it hangs came in 1.12.0. Background: on 2026-12-13 the
@@ -76,8 +73,7 @@ _Empty._
   controls while the page itself plays audio.
 - **iPhone lock-screen pause on *This phone*: let go** (Farzad, 2026-12-26). After Pause the
   iPhone gives the lock screen to another player; neither 1.9.1 nor 1.11.4 prevented it. Only a
-  native app might. The silent track from 1.11.4 is still in the app and could be removed with
-  a later release.
+  native app might. The silent track from 1.11.4 stays: 1.13.0 uses it while reconnecting.
 - Link your own Spotify to the adapter (its previous owner's login was removed).
 - Group the two speakers (multiroom), if the firmware allows it across the tunnel.
 - **Speakers without a VPN (only if this ever becomes a product).** Asked 2026-11-05: could

@@ -88,6 +88,8 @@ Picking *This phone* in the speaker menu makes the web app play the station in i
    station, song and cover through the Media Session API; while the screen is locked and
    the phone plays, the app checks every 15 s. Paused, the last song is kept so iOS keeps
    the lock-screen player.
+4. When a station that was playing breaks off, `phoneLost` keeps it and retries for `RETRY_MAX`
+   (1.13); `phoneGiveUp` then leaves it paused.
 
 Power, sleep timer, alarms, sources and saving presets are hidden for the phone; presets
 shown are the primary speaker's.
@@ -111,7 +113,7 @@ If a press doesn't end up on our station within 3 s, it selects the station itse
 | `arrival.py` | Plays on arrival and switches off after leaving, per speaker, from the positions Home Assistant posts to `/api/presence` (LAN only). Settings and test: `/api/arrival`, `/api/arrival/test`. Plays through `alarm.ring`. See [HOME-ASSISTANT.md](HOME-ASSISTANT.md). |
 | `marge.py` | marge stand-in, per device: account, sources, presets, recents, provider settings, the "no software update" reply. Takes the Sources.xml snapshot. |
 | `setup.py` | The speakers wizard's API (`/api/setup/*`): discovery (port-8090 sweep), the speaker's Wi-Fi scan and join, the takeover job (console redirect + restart), finish (name, presets, test sound), remove. |
-| `bose.py` | Device registry (`data/devices.json`, current device per request/task) and speaker access: REST (8090), console (17000), root shell (23), websocket (8080); setup, `/select`, `/storePreset`, orion locations. |
+| `bose.py` | Device registry (`data/devices.json`, current device per request/task) and speaker access: REST (8090), console (17000), root shell (23), websocket (8080); setup, `/select`, `/storePreset`, `/removePreset`, orion locations. |
 | `version.py` | Product version. |
 | `static/` | The web app: one `index.html` (no build step), `sw.js`, manifest, icons. |
 

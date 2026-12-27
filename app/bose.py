@@ -460,6 +460,16 @@ async def store_preset(slot: int, location: str, name: str) -> None:
     log.info("Preset %d stored on speaker: %s", slot, name)
 
 
+async def remove_preset(slot: int) -> None:
+    """Empty the speaker's preset slot 1-6. It answers with the presets that are left."""
+    if not 1 <= slot <= 6:
+        raise BoseError(f"Preset slot must be 1-6, got {slot}")
+    await _post("/removePreset", f'<preset id="{slot}"></preset>')
+    if any(p.get("id") == str(slot) for p in ET.fromstring(await presets()).iter("preset")):
+        raise BoseError(f"The speaker kept preset {slot}")
+    log.info("Preset %d removed from speaker", slot)
+
+
 def env_presets() -> dict[int, dict]:
     """PRESET_N_URL/NAME from the environment as slot -> {name, url, location}."""
     return {
