@@ -5,6 +5,21 @@ Why things are built the way they are, not what they do (that's
 
 ---
 
+## 2026-12-27 — 1.14.4: the car takes the picture when the player starts
+
+**Findings** (Farzad, same car, plain Bluetooth): the first test showed no picture for all six ways.
+The Spotify app shows every cover. YouTube Music in Safari shows it after **every page reload**, but
+mostly not on the next song, though the phone itself does show it. So neither our app, nor live
+radio, nor the picture is the cause.
+
+**Explanation** (from WebKit's source, not proven): a reload makes iOS drop the page from its player
+and register it again, with the picture there from the start. A new song only updates the player. The
+first test never got that fresh start: it began with a title and no picture, and its "restart" only
+paused, which keeps the page registered.
+
+**Decision:** a second test tries a fresh start without a reload: a second player, muting for 0.5 s
+or 2 s, and unloading for 2 s. The gentlest one that works goes into the app.
+
 ## 2026-12-27 — 1.14.3: measure what the car accepts
 
 The car is on **plain Bluetooth**, not CarPlay. What it showed: 1.14.0 title and picture, until a

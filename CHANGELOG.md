@@ -4,9 +4,19 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
-## [1.14.3] — 2026-12-27  **Car pictures: back to the old way, and a test**
+## [1.14.4] — 2026-12-27  **Car picture test 2**
 
 Not released yet.
+
+### Changed
+- *Car picture test*: five new ways, all about starting the phone's player afresh for a new song.
+  Pictures in the app itself are sent as in 1.14.3.
+
+---
+
+## [1.14.3] — 2026-12-27  **Car pictures: back to the old way, and a test**
+
+Live since 2026-12-27 (`82fd292`). The test showed no picture in the car for any of the six ways.
 
 ### Changed
 - *This phone*: title and picture go out in one go again, as in 1.14.0, which a car did show. The

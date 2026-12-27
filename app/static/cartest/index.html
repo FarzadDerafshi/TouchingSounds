@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car picture test</title>
-<!-- Temporary (1.14.3): finds out which way of sending the song's picture a car accepts
+<!-- Temporary (1.14.3, second round 1.14.4): finds out how a new song's picture reaches a car
      over Bluetooth. Each method sends three numbered pictures; the results go to /api/cartest. -->
 <style>
   :root { color-scheme: light dark; }
@@ -22,8 +22,8 @@
 </head>
 <body>
 <section id="intro">
-  <h1>Car picture test</h1>
-  <p><b>Only while parked.</b> It takes about 4 minutes. Power FM plays while the app sends numbered pictures to the car.</p>
+  <h1>Car picture test 2</h1>
+  <p><b>Only while parked.</b> It takes about 3 minutes. Power FM plays while the app sends numbered pictures to the car. Short silences are part of the test.</p>
   <p>For each one, look at the <b>car's screen</b> (not the phone) and tap what you see.</p>
   <button class="main" id="start">Start</button>
 </section>
@@ -46,34 +46,41 @@
 const $ = id => document.getElementById(id), ms = navigator.mediaSession;
 const wait = t => new Promise(r => setTimeout(r, t));
 const STATION = 'https://listen.powerapp.com.tr/powerfmadver/abr/playlist.m3u8';
-const audio = new Audio(), run = Date.now().toString(36), results = {};
+let audio = new Audio(), spare = new Audio();
+const run = Date.now().toString(36), results = {}, stopped = [];
 const pic = l => `${location.origin}/static/cartest/${l}.jpg?r=${run}`;   // never seen before, like a new cover
-const text = l => ({ title: 'Test ' + l, artist: 'Picture test', album: 'TouchingSounds' });
-const full = (l, src = pic(l)) => new MediaMetadata({ ...text(l), artwork: [{ src, sizes: '512x512' }] });
 const loaded = src => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(i); i.src = src; });
-const play = () => { audio.src = STATION; return audio.play(); };
+const show = l => {
+  ms.metadata = new MediaMetadata({ title: 'Test ' + l, artist: 'Picture test', album: 'TouchingSounds', artwork: [{ src: pic(l), sizes: '512x512' }] });
+};
+const play = a => { a.src = STATION; return a.play(); };
+const unload = a => { a.pause(); a.removeAttribute('src'); a.load(); };
+// iOS drops a page from its player while the page's sound is muted
+const muted = async (l, ms1) => {
+  audio.muted = true; await wait(ms1);
+  show(l); await wait(300);                // the picture is in memory: time to take it in
+  audio.muted = false;
+};
 
+// Reloading the page brought the picture every time, the next song mostly not (YouTube Music
+// in Safari, same car). A reload makes iOS drop its player and start a new one that has the
+// picture from the beginning. These try to do the same without a reload, gentlest first.
 const METHODS = {
-  // Title and picture in one go (up to 1.14.0)
-  A: async l => { ms.metadata = full(l); },
-  // The same, with the picture loaded first (1.14.1)
-  B: async l => { await loaded(pic(l)); ms.metadata = full(l, pic(l) + '#1'); },
-  // The picture first, the title a second later (1.14.2)
-  C: async l => {
-    await loaded(pic(l));
-    const old = ms.metadata, m = new MediaMetadata({ title: old.title, artist: old.artist, album: old.album, artwork: [{ src: pic(l) + '#1', sizes: '512x512' }] });
-    ms.metadata = m; await wait(1000); m.title = text(l).title;
+  // Just the next song. A1 is the page's own start, so it should work like a reload.
+  A: async l => { show(l); },
+  // A second player takes over, without a gap
+  B: async l => {
+    const old = audio;
+    await play(spare);
+    audio = spare; spare = old;
+    unload(old); show(l);
   },
-  // The title alone, the picture three seconds later
-  D: async l => { ms.metadata = new MediaMetadata(text(l)); await wait(3000); ms.metadata = full(l); },
-  // Everything cleared for a moment, then title and picture
-  E: async l => { ms.metadata = null; await wait(1500); ms.metadata = full(l); },
-  // The sound restarted too, like closing and opening the app
-  F: async l => {
-    ms.metadata = null; audio.pause(); await wait(1500);
-    try { await play(); } catch {}
-    ms.metadata = full(l);
-  },
+  // Muted for half a second
+  C: l => muted(l, 200),
+  // Muted for two seconds
+  D: l => muted(l, 1700),
+  // The sound unloaded for two seconds, then started with the picture ready
+  E: async l => { unload(audio); await wait(2000); show(l); await wait(300); await play(audio); },
 };
 const STEPS = Object.keys(METHODS).flatMap(m => [1, 2, 3].map(n => m + n));
 const buttons = [...document.querySelectorAll('[data-r]')];
@@ -86,25 +93,32 @@ async function next() {
   $('label').textContent = l;
   $('sub').textContent = 'Sending…';
   buttons.forEach(b => { b.disabled = true; });
-  await METHODS[l[0]](l);
+  await loaded(pic(l));
+  if (at) try { await METHODS[l[0]](l); } catch {}
+  audio.muted = false;
   await wait(6000);                       // time for the car to fetch it
+  if (audio.paused) { stopped.push(l); try { await play(audio); } catch {} }
   $('sub').textContent = `The title should say "Test ${l}"`;
   buttons.forEach(b => { b.disabled = false; });
 }
 async function finish() {
   audio.pause();
   $('run').hidden = true; $('end').hidden = false;
-  $('result').textContent = Object.keys(METHODS).map(m => `${m}: ${[1, 2, 3].map(n => results[m + n]).join(', ')}`).join('\n');
+  $('result').textContent = Object.keys(METHODS).map(m => `${m}: ${[1, 2, 3].map(n => results[m + n]).join(', ')}`).join('\n') + (stopped.length ? '\nSound stopped: ' + stopped.join(', ') : '');
   let ok = false;
   try {
-    ok = (await fetch('/api/cartest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ results }) })).ok;
+    ok = (await fetch('/api/cartest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ round: 2, results, stopped }) })).ok;
   } catch {}
   $('sent').textContent = ok ? 'The results are saved on the server.' : "The results couldn't be saved. Please take a screenshot of this page.";
 }
 buttons.forEach(b => { b.onclick = () => { results[STEPS[at]] = b.dataset.r; next(); }; });
+// The first picture is loaded beforehand and set before the sound starts, like a page that
+// was just opened: iOS must never see this page without a picture.
+$('start').disabled = true;
+loaded(pic('A1')).then(() => { show('A1'); $('start').disabled = false; });
 $('start').onclick = async () => {
-  try { await play(); } catch { $('start').textContent = "The radio didn't start. Tap to try again"; return; }
-  ms.metadata = new MediaMetadata({ title: 'Picture test', artist: 'Starting', album: 'TouchingSounds' });
+  spare.src = STATION; spare.load();      // allowed to play later without another tap
+  try { await play(audio); } catch { $('start').textContent = "The radio didn't start. Tap to try again"; return; }
   $('intro').hidden = true; $('run').hidden = false;
   next();
 };

@@ -19,7 +19,7 @@ from typing import Literal
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 import app.bose as bose
 import app.marge as marge
@@ -358,17 +358,21 @@ async def art(url: str):
 
 # ── Car picture test (temporary, 1.14.3: static/cartest) ─────────────────────
 
+_CarStep = Literal["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3",
+                   "D1", "D2", "D3", "E1", "E2", "E3", "F1", "F2", "F3"]
+
+
 class CarTestBody(BaseModel):
-    results: dict[Literal["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3",
-                          "D1", "D2", "D3", "E1", "E2", "E3", "F1", "F2", "F3"],
-                  Literal["right", "old", "none"]]
+    round: Literal[1, 2] = 1                # which version of the test (2 = 1.14.4)
+    results: dict[_CarStep, Literal["right", "old", "none"]]
+    stopped: list[_CarStep] = Field(default=[], max_length=18)   # the sound didn't come back
 
 
 @router.post("/api/cartest")
 async def save_cartest(body: CarTestBody, request: Request):
     """What a car showed for each way of sending the song's picture; keeps the last 10 runs."""
     entry = {"at": int(time.time()), "agent": request.headers.get("user-agent", "")[:300],
-             "results": body.results}
+             "round": body.round, "results": body.results, "stopped": body.stopped}
     _write_list(_CARTEST_FILE, [entry] + _read_list(_CARTEST_FILE)[:9])
     return {"ok": True}
 
