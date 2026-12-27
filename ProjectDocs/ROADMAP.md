@@ -4,7 +4,10 @@
 
 _Move each item into Next / Later when you take it on._
 
-_Empty._
+- **2026-12-27: Add the "new version" ribbon** (Farzad; with your next release, not urgent).
+  This app has none yet. Rules, texts, checklist and files to copy from: Mira AI Department `ProjectDocs/NOTIFICATIONS-AND-UPDATES-STANDARD.md`,
+  part A. `/api/version` and the footer already show the version; the page only has to
+  notice that it changed.
 
 ## Next
 
