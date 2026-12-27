@@ -4,6 +4,17 @@
 
 _Move each item into Next / Later when you take it on._
 
+- **2026-12-27: "The Weekly Charts", a fun weekly listening report** (Farzad likes the idea; not urgent).
+  **What Farzad means by fun:** a small newspaper about the reader's own week. Dry, warm, a bit cheeky;
+  numbers turned into characters and awards; one wink per section, after the fact; lines that vary
+  from week to week; nice to look at on a phone. Only real numbers, friendly teasing, never shaming.
+  Errors, failures and security stay plain and serious. Full guide with examples: Mira AI Department
+  `ProjectDocs/FUN-REPORTS-GUIDE.md`. Show Farzad a preview with real data before the first one is sent.
+  Ideas: top stations as a chart with climbers and fallers, longest session, song of the week, the
+  station that was switched off fastest, which speaker worked hardest.
+  Data: today only the list of recent stations is kept, no listening times, so start recording those
+  first (small, local, with a limit). The app has no mail sending yet.
+
 - **2026-12-27: Add the "new version" ribbon** (Farzad; with your next release, not urgent).
   This app has none yet. Rules, texts, checklist and files to copy from: Mira AI Department `ProjectDocs/NOTIFICATIONS-AND-UPDATES-STANDARD.md`,
   part A. `/api/version` and the footer already show the version; the page only has to
