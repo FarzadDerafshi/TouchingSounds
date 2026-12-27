@@ -15,9 +15,10 @@ import logging
 import os
 import time
 import xml.etree.ElementTree as ET
+from typing import Literal
 
 import httpx
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
 import app.bose as bose
@@ -32,6 +33,7 @@ _DATA_DIR       = os.getenv("TS_DATA_DIR", "data")
 _FAVORITES_FILE = os.path.join(_DATA_DIR, "favorites.json")
 _HISTORY_FILE   = os.path.join(_DATA_DIR, "history.json")
 _HISTORY_MAX    = 30
+_CARTEST_FILE   = os.path.join(_DATA_DIR, "cartest.json")
 
 # Mirrors of the same directory; tried in order until one answers.
 _RADIO_BROWSER = (
@@ -352,3 +354,25 @@ async def art(url: str):
         "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
         "X-Content-Type-Options": "nosniff",
     })
+
+
+# ── Car picture test (temporary, 1.14.3: static/cartest) ─────────────────────
+
+class CarTestBody(BaseModel):
+    results: dict[Literal["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3",
+                          "D1", "D2", "D3", "E1", "E2", "E3", "F1", "F2", "F3"],
+                  Literal["right", "old", "none"]]
+
+
+@router.post("/api/cartest")
+async def save_cartest(body: CarTestBody, request: Request):
+    """What a car showed for each way of sending the song's picture; keeps the last 10 runs."""
+    entry = {"at": int(time.time()), "agent": request.headers.get("user-agent", "")[:300],
+             "results": body.results}
+    _write_list(_CARTEST_FILE, [entry] + _read_list(_CARTEST_FILE)[:9])
+    return {"ok": True}
+
+
+@router.get("/api/cartest")
+async def get_cartest():
+    return _read_list(_CARTEST_FILE)

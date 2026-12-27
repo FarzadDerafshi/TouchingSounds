@@ -777,6 +777,8 @@ button.wz-row:hover { background: var(--surface-hover); }
 #toast.error { border-color: var(--red); }
 @media (min-width: 900px) { #toast { bottom: 28px; } }
 
+footer .car-test { display: none; padding: 12px; color: var(--accent-hi); }
+body.phone-mode footer .car-test { display: block; }
 footer { text-align: center; font-size: 11px; color: var(--text-faint); padding: 18px 16px 8px; }
 </style>
 </head>
@@ -920,7 +922,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   </section>
 </main>
 
-<footer id="footer">TouchingSounds</footer>
+<footer><span id="footer">TouchingSounds</span><a class="car-test" href="/static/cartest/index.html">Car picture test</a></footer>
 
 <!-- Phone only -->
 <div class="miniplayer" id="miniplayer" onclick="setView('player')">
@@ -1383,19 +1385,18 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     setTimeout(refresh, 300);
   }
 
-  // iOS loads the picture once and never tries again if that fails, and it takes a
-  // picture with the same address for one it already has. So (1.14.1) load it here
-  // first, trying again if needed, and give its address a new ending each time.
-  // iOS also passes a new title on at once and its picture a moment later, while a car
-  // may only ask for the picture when the title changes. So (1.14.2) the new picture
-  // goes out under the old title, and the title follows once iOS has the picture.
-  const ART_WAIT = 2500, ART_TRIES = 8, ART_LEAD = 1000;
+  // iOS loads the picture once and never tries again if that fails, so watch it load
+  // here too and send it again when it didn't. How it's sent matters to the car: title
+  // and picture in one go, as before 1.14.1, is the way a car did show (Bluetooth;
+  // loading it first, or sending it before the title, didn't: see DECISIONS.md, 1.14.3).
+  const ART_TRIES = 8;
   let mediaKey = '', mediaStation = '', mediaTurn = 0, artNo = 0;
-  let artShown = null;        // the last picture that loaded: { src, img } (img keeps it in memory)
+  let artShown = null;        // the last picture that loaded (kept in memory)
   function setMediaSession(song) {
     if (!('mediaSession' in navigator) || !phoneSt) return;
     const key = phoneSt.url + '\n' + phoneNote + '\n' + (song ? song.artist + '\n' + song.title + '\n' + song.cover : '');
     if (key === mediaKey) return;
+    const reconnected = mediaKey.includes('\nReconnecting') && !phoneNote;
     mediaKey = key;
     const st = phoneSt, note = phoneNote, turn = ++mediaTurn;
     const ms = navigator.mediaSession;
@@ -1404,40 +1405,31 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
       artist: song ? (song.artist || st.name) : note || 'TouchingSounds',
       album: song ? st.name : '',
     };
-    // Changed in place, the metadata keeps the picture it has. The title goes last.
-    const showText = m => { m.artist = text.artist; m.album = text.album; m.title = text.title; };
-    const show = art => {
-      const old = ms.metadata;
-      if (!art) { ms.metadata = new MediaMetadata(text); return; }
-      const { title, artist, album } = old || text;
-      const m = new MediaMetadata({ title, artist, album, artwork: [{ src: art, sizes: '512x512' }] });
-      ms.metadata = m;
-      setTimeout(() => {
-        if (turn !== mediaTurn || ms.metadata !== m) return;
-        // Same title as before: a space at the end still makes it a change.
-        if (m.title === text.title) text.title += ' ';
-        showText(m);
-      }, ART_LEAD);
-    };
     if (mediaStation !== st.url) artShown = null;
     mediaStation = st.url;
-    // Reconnecting: there may be no signal to load anything, so keep the picture.
+    // Reconnecting: there may be no signal to load anything. Changed in place, the
+    // metadata keeps the picture it has.
     if (note) {
-      if (ms.metadata && artShown) showText(ms.metadata);
-      else show('');
+      const m = ms.metadata;
+      if (m && artShown) { m.artist = text.artist; m.album = text.album; m.title = text.title; }
+      else ms.metadata = new MediaMetadata(text);
       return;
     }
 
-    const load = (src, done, failed) => {
+    // iOS takes a picture with the same address for one it already has, so one that is
+    // sent again gets a new ending.
+    const show = (src, again) => {
+      ms.metadata = new MediaMetadata({ ...text, artwork: [{ src: again ? `${src}#${++artNo}` : src, sizes: '512x512' }] });
+    };
+    const load = (src, loaded, failed) => {
       const img = new Image();
       const end = ok => {
         clearTimeout(timer);
         img.onload = img.onerror = null;
         if (turn !== mediaTurn) return;
         if (!ok) return failed();
-        artShown = { src: `${src}#${++artNo}`, img };
-        done();
-        show(artShown.src);
+        artShown = img;
+        loaded();
       };
       const timer = setTimeout(() => { end(false); img.src = ''; }, 10000);
       img.onload = () => end(true);
@@ -1445,15 +1437,18 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
       img.src = src;
     };
     const url = pic => location.origin + (pic ? artUrl(pic) : '/static/icons/icon-512.png');
-    const pic = (song && song.cover) || st.favicon;
-    let tries = 0, shown = false;
-    const next = () => load(url(pic), () => { shown = true; }, () => {
+    const pic = (song && song.cover) || st.favicon, src = url(pic);
+    let tries = 0;
+    const next = () => load(src, () => { if (tries) show(src, true); }, () => {
       tries++;
       // The station's logo, or ours, until the cover comes through
-      if (tries === 3 && pic) load(url(pic !== st.favicon && st.favicon), () => {}, () => {});
+      if (tries === 3 && pic) {
+        const other = url(pic !== st.favicon && st.favicon);
+        load(other, () => show(other, true), () => {});
+      }
       if (tries < ART_TRIES) setTimeout(() => { if (turn === mediaTurn) next(); }, Math.min(1000 * 2 ** tries, 30000));
     });
-    setTimeout(() => { if (turn === mediaTurn && !shown) show(''); }, ART_WAIT);
+    show(src, reconnected);
     next();
   }
   if ('mediaSession' in navigator) {

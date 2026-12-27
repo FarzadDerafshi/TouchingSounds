@@ -4,9 +4,23 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## [1.14.3] — 2026-12-27  **Car pictures: back to the old way, and a test**
+
+Not released yet.
+
+### Changed
+- *This phone*: title and picture go out in one go again, as in 1.14.0, which a car did show. The
+  picture is still loaded again if it fails, and kept while reconnecting.
+
+### Added
+- *Car picture test* (temporary; link at the bottom of the app on *This phone*): sends numbered
+  pictures in six different ways and saves what the car showed.
+
+---
+
 ## [1.14.2] — 2026-12-27  **The car display follows the next song's picture**
 
-Not released yet. Tested in Chrome, not yet on an iPhone or in a car.
+Live since 2026-12-27 (`ed895d8`). It made things worse: the car showed no picture at all.
 
 ### Fixed
 - *This phone*: when the next song started or another station was picked, the picture changed on the

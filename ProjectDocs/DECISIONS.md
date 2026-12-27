@@ -5,6 +5,17 @@ Why things are built the way they are, not what they do (that's
 
 ---
 
+## 2026-12-27 — 1.14.3: measure what the car accepts
+
+The car is on **plain Bluetooth**, not CarPlay. What it showed: 1.14.0 title and picture, until a
+reconnect; 1.14.1 the first picture after opening the app, not the next one; 1.14.2 none at all. So
+the explanation under 1.14.2 below is wrong or incomplete.
+
+**Decision:** stop guessing. Song pictures go back to the 1.14.0 way, and a temporary test page
+(`static/cartest`, results at `/api/cartest`) tries six ways, three pictures each, in the car. The
+first of three only sets the stage; the second and third count. Remove the page, its link and the
+endpoint once the answer is in.
+
 ## 2026-12-27 — 1.14.2: picture before title
 
 **Finding** (Farzad, in the car, on 1.14.1): on the next song the phone's picture changed, the car's

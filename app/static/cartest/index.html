@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Car picture test</title>
+<!-- Temporary (1.14.3): finds out which way of sending the song's picture a car accepts
+     over Bluetooth. Each method sends three numbered pictures; the results go to /api/cartest. -->
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.45 system-ui, sans-serif; max-width: 460px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 20px 40px; }
+  h1 { font-size: 22px; margin: 0 0 10px; }
+  button { font: inherit; font-weight: 600; width: 100%; min-height: 58px; margin: 6px 0; border: 1px solid #8886; border-radius: 14px; }
+  button:disabled { opacity: .35; }
+  .main { background: #c25400; color: #fff; border: 0; }
+  #label { font-size: 92px; font-weight: 800; text-align: center; line-height: 1.1; margin: 8px 0 0; }
+  #sub { text-align: center; margin: 0 0 12px; }
+  pre { font-size: 15px; white-space: pre-wrap; }
+  a { color: #c25400; display: inline-block; padding: 14px 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<section id="intro">
+  <h1>Car picture test</h1>
+  <p><b>Only while parked.</b> It takes about 4 minutes. Power FM plays while the app sends numbered pictures to the car.</p>
+  <p>For each one, look at the <b>car's screen</b> (not the phone) and tap what you see.</p>
+  <button class="main" id="start">Start</button>
+</section>
+<section id="run" hidden>
+  <p id="count"></p>
+  <p>The car should show a picture with:</p>
+  <p id="label"></p>
+  <p id="sub"></p>
+  <button data-r="right">The car shows this picture</button>
+  <button data-r="old">Another picture</button>
+  <button data-r="none">No picture</button>
+</section>
+<section id="end" hidden>
+  <h1>Done, thank you</h1>
+  <p id="sent"></p>
+  <pre id="result"></pre>
+</section>
+<a href="/">Back to the app</a>
+<script>
+const $ = id => document.getElementById(id), ms = navigator.mediaSession;
+const wait = t => new Promise(r => setTimeout(r, t));
+const STATION = 'https://listen.powerapp.com.tr/powerfmadver/abr/playlist.m3u8';
+const audio = new Audio(), run = Date.now().toString(36), results = {};
+const pic = l => `${location.origin}/static/cartest/${l}.jpg?r=${run}`;   // never seen before, like a new cover
+const text = l => ({ title: 'Test ' + l, artist: 'Picture test', album: 'TouchingSounds' });
+const full = (l, src = pic(l)) => new MediaMetadata({ ...text(l), artwork: [{ src, sizes: '512x512' }] });
+const loaded = src => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(i); i.src = src; });
+const play = () => { audio.src = STATION; return audio.play(); };
+
+const METHODS = {
+  // Title and picture in one go (up to 1.14.0)
+  A: async l => { ms.metadata = full(l); },
+  // The same, with the picture loaded first (1.14.1)
+  B: async l => { await loaded(pic(l)); ms.metadata = full(l, pic(l) + '#1'); },
+  // The picture first, the title a second later (1.14.2)
+  C: async l => {
+    await loaded(pic(l));
+    const old = ms.metadata, m = new MediaMetadata({ title: old.title, artist: old.artist, album: old.album, artwork: [{ src: pic(l) + '#1', sizes: '512x512' }] });
+    ms.metadata = m; await wait(1000); m.title = text(l).title;
+  },
+  // The title alone, the picture three seconds later
+  D: async l => { ms.metadata = new MediaMetadata(text(l)); await wait(3000); ms.metadata = full(l); },
+  // Everything cleared for a moment, then title and picture
+  E: async l => { ms.metadata = null; await wait(1500); ms.metadata = full(l); },
+  // The sound restarted too, like closing and opening the app
+  F: async l => {
+    ms.metadata = null; audio.pause(); await wait(1500);
+    try { await play(); } catch {}
+    ms.metadata = full(l);
+  },
+};
+const STEPS = Object.keys(METHODS).flatMap(m => [1, 2, 3].map(n => m + n));
+const buttons = [...document.querySelectorAll('[data-r]')];
+let at = -1;
+
+async function next() {
+  if (++at >= STEPS.length) return finish();
+  const l = STEPS[at];
+  $('count').textContent = `${at + 1} of ${STEPS.length}`;
+  $('label').textContent = l;
+  $('sub').textContent = 'Sending…';
+  buttons.forEach(b => { b.disabled = true; });
+  await METHODS[l[0]](l);
+  await wait(6000);                       // time for the car to fetch it
+  $('sub').textContent = `The title should say "Test ${l}"`;
+  buttons.forEach(b => { b.disabled = false; });
+}
+async function finish() {
+  audio.pause();
+  $('run').hidden = true; $('end').hidden = false;
+  $('result').textContent = Object.keys(METHODS).map(m => `${m}: ${[1, 2, 3].map(n => results[m + n]).join(', ')}`).join('\n');
+  let ok = false;
+  try {
+    ok = (await fetch('/api/cartest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ results }) })).ok;
+  } catch {}
+  $('sent').textContent = ok ? 'The results are saved on the server.' : "The results couldn't be saved. Please take a screenshot of this page.";
+}
+buttons.forEach(b => { b.onclick = () => { results[STEPS[at]] = b.dataset.r; next(); }; });
+$('start').onclick = async () => {
+  try { await play(); } catch { $('start').textContent = "The radio didn't start. Tap to try again"; return; }
+  ms.metadata = new MediaMetadata({ title: 'Picture test', artist: 'Starting', album: 'TouchingSounds' });
+  $('intro').hidden = true; $('run').hidden = false;
+  next();
+};
+</script>
+</body>
+</html>
