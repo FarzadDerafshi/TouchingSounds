@@ -5,6 +5,16 @@ Why things are built the way they are, not what they do (that's
 
 ---
 
+## 2026-12-27 — Android app: a Trusted Web Activity
+
+- **Chrome's engine with the live site**, not a packed copy: web releases reach the app by themselves,
+  and playing with the screen off, media controls and pictures come with Chrome.
+- **Host and app ID stay out of git** (`android/twa.properties`, `.env`): the repo is public, and the
+  ID is the address backwards. The server therefore has no default ID.
+- **Checked in the emulator** (Android 16, dev copy): full screen when trusted; with or without the
+  address bar, Power FM plays on with the screen off, and reconnects after a lost connection.
+- **Not checked:** the Cloudflare login all the way through, a real phone, a car.
+
 ## 2026-12-27 — 1.14.4: the car takes the picture when the player starts
 
 **Findings** (Farzad, same car, plain Bluetooth): the first test showed no picture for all six ways.

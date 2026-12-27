@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The five bars of the logo (brand-mark in app/static/index.html). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group
+        android:scaleX="1"
+        android:scaleY="1"
+        android:translateX="0"
+        android:translateY="0">
+        <path
+            android:fillColor="#E4A072"
+            android:pathData="M18.5,43.5 a4.5,4.5 0 0,1 9,0 v13 a4.5,4.5 0 0,1 -9,0 z" />
+        <path
+            android:fillColor="#E4A072"
+            android:pathData="M32,31.5 a4.5,4.5 0 0,1 9,0 v37 a4.5,4.5 0 0,1 -9,0 z" />
+        <path
+            android:fillColor="#E4A072"
+            android:pathData="M45.5,22.5 a4.5,4.5 0 0,1 9,0 v55 a4.5,4.5 0 0,1 -9,0 z" />
+        <path
+            android:fillColor="#E4A072"
+            android:pathData="M59,34.5 a4.5,4.5 0 0,1 9,0 v31 a4.5,4.5 0 0,1 -9,0 z" />
+        <path
+            android:fillColor="#E4A072"
+            android:pathData="M72.5,45.5 a4.5,4.5 0 0,1 9,0 v9 a4.5,4.5 0 0,1 -9,0 z" />
+    </group>
+</vector>

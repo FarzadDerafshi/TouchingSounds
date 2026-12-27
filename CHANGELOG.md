@@ -4,6 +4,15 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
+## Unreleased (branch `android-app`)
+
+### Added
+- **Android app** (`android/`): opens the web app full screen, see `android/README.md`. The server can
+  serve `/.well-known/assetlinks.json` (`TS_ANDROID_APP_ID`, `TS_ANDROID_CERT`), which removes the
+  app's address bar.
+
+---
+
 ## [1.14.4] — 2026-12-27  **Car picture test 2**
 
 Not released yet.

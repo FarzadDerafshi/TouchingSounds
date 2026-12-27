@@ -23,6 +23,8 @@ services:
       - BOSE_PORT=${BOSE_PORT:-8090}
       - TS_SCAN_SUBNETS=${TS_SCAN_SUBNETS:-}
       - TS_TIME_ZONE=${TS_TIME_ZONE:-}
+      - TS_ANDROID_CERT=${TS_ANDROID_CERT:-}
+      - TS_ANDROID_APP_ID=${TS_ANDROID_APP_ID:-}
       - TS_DATA_DIR=/app/data
       # UPnP AVTransport controlURL on the speaker (UpnpSource listens on
       # 127.0.0.1:40010 on SoundTouch firmware 27). Skips discovery.

@@ -860,6 +860,27 @@ async def root():
     return FileResponse("app/static/index.html", headers={"Cache-Control": "no-cache"})
 
 
+@api.get("/.well-known/assetlinks.json")
+async def asset_links():
+    """
+    Tells Android that the app in android/ belongs to this site; without it the app
+    shows an address bar.  TS_ANDROID_APP_ID is the app's ID, TS_ANDROID_CERT the
+    SHA-256 of its signing key.
+    """
+    app_id = os.getenv("TS_ANDROID_APP_ID", "").strip()
+    cert = os.getenv("TS_ANDROID_CERT", "").strip().upper()
+    if not app_id or not cert:
+        raise HTTPException(404, detail="No Android app set up")
+    return [{
+        "relation": ["delegate_permission/common.handle_all_urls"],
+        "target": {
+            "namespace": "android_app",
+            "package_name": app_id,
+            "sha256_cert_fingerprints": [cert],
+        },
+    }]
+
+
 @api.get("/sw.js")
 async def service_worker():
     """Served from the root so its scope covers the whole app (PWA install)."""
