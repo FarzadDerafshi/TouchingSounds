@@ -41,7 +41,9 @@ _Move each item into Next / Later when you take it on._
   with "Excellent" 5 GHz signal. *Restart now* failed twice, worked the third time, and then
   31 of 31 tries were fine on the same Wi-Fi, so probably the speaker, not the Wi-Fi. If it
   comes back soon after a restart, try 2.4 GHz.
-- **Car pictures:** release 1.14.4 and run *Car picture test 2* in the car (why: DECISIONS.md, 1.14.4).
+- **Android app:** test it on a real phone; then remove its address bar (`android/README.md`: release
+  1.15.0, two lines in the server's `.env`, the Cloudflare Access bypass) and install the APK again.
+- **Car pictures:** 1.14.4 is live: run *Car picture test 2* in the car (why: DECISIONS.md, 1.14.4).
   Then build in the gentlest way that works and remove the
   test (`static/cartest`, its footer link, `/api/cartest`).
 - **Watch the nightly restart on the home SoundTouch 20** (1.10.0). *Restart now* worked on

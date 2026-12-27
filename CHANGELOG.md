@@ -4,7 +4,9 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
-## Unreleased (branch `android-app`)
+## [1.15.0] — 2026-12-27  **Android app**
+
+Not released yet.
 
 ### Added
 - **Android app** (`android/`): opens the web app full screen, see `android/README.md`. The server can
@@ -15,7 +17,7 @@ All notable changes to TouchingSounds are documented here.
 
 ## [1.14.4] — 2026-12-27  **Car picture test 2**
 
-Not released yet.
+Live since 2026-12-27 (`1a8b8a8`).
 
 ### Changed
 - *Car picture test*: five new ways, all about starting the phone's player afresh for a new song.
