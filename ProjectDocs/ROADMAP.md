@@ -27,7 +27,8 @@ _Empty._
   with "Excellent" 5 GHz signal. *Restart now* failed twice, worked the third time, and then
   31 of 31 tries were fine on the same Wi-Fi, so probably the speaker, not the Wi-Fi. If it
   comes back soon after a restart, try 2.4 GHz.
-- **Release 1.14.1** and check in the car that the song's picture comes back after a reconnect.
+- **Release 1.14.2** and check in the car that the picture follows the next song and another station,
+  and comes back after a reconnect.
 - **Watch the nightly restart on the home SoundTouch 20** (1.10.0). *Restart now* worked on
   2026-12-22 (128 s) and *Restart every night* is on, 04:00. Restarting
   by itself when it hangs came in 1.12.0. Background: on 2026-12-13 the
@@ -96,6 +97,7 @@ _Empty._
 
 ## Done
 
+- 1.14.1 (2026-12-27, live `8324b24`): lock-screen picture is loaded again if it fails; the car needed 1.14.2.
 - 1.14.0 (2026-12-27, live `3581009`, tested): clear a preset button; *This phone* reconnects by itself (1.13.0).
 - 1.12.0 (2026-12-27, live `95a6b13`): restart a speaker when it hangs; Europa Plus song titles.
 - 1.11.5 (2026-12-26, live `9f965ea`, confirmed): Power FM no longer stops after ~20 s on the iPhone.

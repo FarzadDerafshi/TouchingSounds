@@ -5,6 +5,18 @@ Why things are built the way they are, not what they do (that's
 
 ---
 
+## 2026-12-27 — 1.14.2: picture before title
+
+**Finding** (Farzad, in the car, on 1.14.1): on the next song the phone's picture changed, the car's
+didn't; reopening the app fixed it until the song after. WebKit's `MediaSession` passes a new title on
+at once, without a picture, and adds the picture when it has loaded, even from memory. So setting
+both in one `MediaMetadata` (1.14.1) didn't send them together.
+
+**Decision:** the new picture is set under the old title, and the title changes in place a second
+later (`ART_LEAD`), which keeps the loaded picture. If the title is the same, a space at the end makes
+it a change. For that second the old title has the new picture. That the car fetches the picture only
+on a title change is inferred from what the car did.
+
 ## 2026-12-27 — 1.14.1: lock-screen picture
 
 After a reconnect the car kept the song's title but lost its picture. Not reproduced on an iPhone;

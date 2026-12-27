@@ -4,9 +4,19 @@ All notable changes to TouchingSounds are documented here.
 
 ---
 
-## [1.14.1] — 2026-12-27  **The song's picture comes back after a reconnect**
+## [1.14.2] — 2026-12-27  **The car display follows the next song's picture**
 
 Not released yet. Tested in Chrome, not yet on an iPhone or in a car.
+
+### Fixed
+- *This phone*: when the next song started or another station was picked, the picture changed on the
+  phone but not on the car display. The picture now goes out about a second before the title.
+
+---
+
+## [1.14.1] — 2026-12-27  **The song's picture comes back after a reconnect**
+
+Live since 2026-12-27 (`8324b24`). It didn't fix the car display, see 1.14.2.
 
 ### Fixed
 - *This phone*: the picture on the lock screen and the car display could stay away after a

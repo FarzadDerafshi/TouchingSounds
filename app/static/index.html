@@ -1384,10 +1384,12 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
   }
 
   // iOS loads the picture once and never tries again if that fails, and it takes a
-  // picture with the same address for one it already has. Cars may only ask for it when
-  // the title changes. So (1.14.1): load it here first, trying again if needed, then
-  // send title and picture together, with a new ending to its address each time.
-  const ART_WAIT = 2500, ART_TRIES = 8;
+  // picture with the same address for one it already has. So (1.14.1) load it here
+  // first, trying again if needed, and give its address a new ending each time.
+  // iOS also passes a new title on at once and its picture a moment later, while a car
+  // may only ask for the picture when the title changes. So (1.14.2) the new picture
+  // goes out under the old title, and the title follows once iOS has the picture.
+  const ART_WAIT = 2500, ART_TRIES = 8, ART_LEAD = 1000;
   let mediaKey = '', mediaStation = '', mediaTurn = 0, artNo = 0;
   let artShown = null;        // the last picture that loaded: { src, img } (img keeps it in memory)
   function setMediaSession(song) {
@@ -1396,19 +1398,35 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
     if (key === mediaKey) return;
     mediaKey = key;
     const st = phoneSt, note = phoneNote, turn = ++mediaTurn;
-    const show = art => {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: song ? song.title : st.name,
-        artist: song ? (song.artist || st.name) : note || 'TouchingSounds',
-        album: song ? st.name : '',
-        artwork: art ? [{ src: art, sizes: '512x512' }] : [],
-      });
+    const ms = navigator.mediaSession;
+    const text = {
+      title: song ? song.title : st.name,
+      artist: song ? (song.artist || st.name) : note || 'TouchingSounds',
+      album: song ? st.name : '',
     };
-    const newStation = mediaStation !== st.url;
+    // Changed in place, the metadata keeps the picture it has. The title goes last.
+    const showText = m => { m.artist = text.artist; m.album = text.album; m.title = text.title; };
+    const show = art => {
+      const old = ms.metadata;
+      if (!art) { ms.metadata = new MediaMetadata(text); return; }
+      const { title, artist, album } = old || text;
+      const m = new MediaMetadata({ title, artist, album, artwork: [{ src: art, sizes: '512x512' }] });
+      ms.metadata = m;
+      setTimeout(() => {
+        if (turn !== mediaTurn || ms.metadata !== m) return;
+        // Same title as before: a space at the end still makes it a change.
+        if (m.title === text.title) text.title += ' ';
+        showText(m);
+      }, ART_LEAD);
+    };
+    if (mediaStation !== st.url) artShown = null;
     mediaStation = st.url;
-    if (newStation) artShown = null;
     // Reconnecting: there may be no signal to load anything, so keep the picture.
-    if (note) return show(artShown && artShown.src);
+    if (note) {
+      if (ms.metadata && artShown) showText(ms.metadata);
+      else show('');
+      return;
+    }
 
     const load = (src, done, failed) => {
       const img = new Image();
@@ -1435,8 +1453,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-faint); padding:
       if (tries === 3 && pic) load(url(pic !== st.favicon && st.favicon), () => {}, () => {});
       if (tries < ART_TRIES) setTimeout(() => { if (turn === mediaTurn) next(); }, Math.min(1000 * 2 ** tries, 30000));
     });
-    if (newStation) show('');
-    else setTimeout(() => { if (turn === mediaTurn && !shown) show(''); }, ART_WAIT);
+    setTimeout(() => { if (turn === mediaTurn && !shown) show(''); }, ART_WAIT);
     next();
   }
   if ('mediaSession' in navigator) {
