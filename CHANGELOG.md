@@ -6,7 +6,8 @@ All notable changes to TouchingSounds are documented here.
 
 ## [1.12.0] — 2026-12-26  **Restart a speaker when it hangs**
 
-Not released yet. Tested with simulated speakers only.
+Live since 2026-12-27 (`95a6b13`). The restart was tested with simulated speakers only; it hasn't
+met a real hang yet.
 
 ### Added
 - *Restart when it hangs* in a speaker's *Settings*, off by default. The server checks the

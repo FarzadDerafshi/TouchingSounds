@@ -8,8 +8,8 @@ _Empty._
 
 ## Next
 
-- **Release 1.12.0** (restart when it hangs), switch it on for the home SoundTouch 20, and watch
-  whether it catches the next hang.
+- **Watch *Restart when it hangs*** (1.12.0). On for the home SoundTouch 20 since 2026-12-27, off
+  for OfficeSounds (Farzad's choice). No automatic restart yet; see whether it catches the next hang.
 - **Watch the next arrivals and alarms** on 1.11.2 or later (the 2026-12-24 failed arrival).
 - **Watch the first real arrivals and departures** (1.11), home and office. On 2026-12-23
   arriving home and leaving the office both worked. Live and set up on
@@ -33,8 +33,8 @@ _Empty._
   station at once (`phoneFailed` in `index.html`). It could keep it, show "Reconnecting" and
   retry for a minute or two, for short gaps in mobile data.
 - **Watch the nightly restart on the home SoundTouch 20** (1.10.0). *Restart now* worked on
-  2026-12-22 (128 s) and *Restart every night* is on, 04:00. Possible next
-  step: restart by itself when the speaker gets slow, day or night. Background: on 2026-12-13 the
+  2026-12-22 (128 s) and *Restart every night* is on, 04:00. Restarting
+  by itself when it hangs came in 1.12.0. Background: on 2026-12-13 the
   home SoundTouch 20 stopped playing anything after 1.5 days up: it took 3-9 s per API
   call, its Spotify library logged "SpPumpEvents() is called too slowly" every 5 s, and
   stations showed their picture for a few seconds, then "service not available". Server,
@@ -101,6 +101,7 @@ _Empty._
 
 ## Done
 
+- 1.12.0 (2026-12-27, live `95a6b13`): restart a speaker when it hangs; Europa Plus song titles.
 - 1.11.5 (2026-12-26, live `9f965ea`, confirmed): Power FM no longer stops after ~20 s on the iPhone.
 - 1.11.4 (2026-12-26, live `1ad56d0`): silence while paused on iPhone; didn't help, see Later.
 - 1.11.3 (2026-12-25, live `9c4cb0b`, confirmed): Power FM plays again after its stream moved.
