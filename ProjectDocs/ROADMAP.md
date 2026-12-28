@@ -41,11 +41,11 @@ _Move each item into Next / Later when you take it on._
   with "Excellent" 5 GHz signal. *Restart now* failed twice, worked the third time, and then
   31 of 31 tries were fine on the same Wi-Fi, so probably the speaker, not the Wi-Fi. If it
   comes back soon after a restart, try 2.4 GHz.
-- **Android app:** test it on a real phone; then remove its address bar (`android/README.md`: release
-  1.15.0, two lines in the server's `.env`, the Cloudflare Access bypass) and install the APK again.
-- **Car pictures:** 1.14.4 is live: run *Car picture test 2* in the car (why: DECISIONS.md, 1.14.4).
-  Then build in the gentlest way that works and remove the
-  test (`static/cartest`, its footer link, `/api/cartest`).
+- **Android app:** 1.15.0 is live and the site link file can be read from outside (2026-12-28). Test the
+  APK on a real phone; the address bar should be gone.
+- **Car pictures:** *Car picture test 2* gave no picture for all 15, the control included (DECISIONS.md,
+  1.14.4). The app itself shows none now either. Next: the app in a Safari tab, then after
+  restarting the iPhone. In the end remove the test (`static/cartest`, its footer link, `/api/cartest`).
 - **Watch the nightly restart on the home SoundTouch 20** (1.10.0). *Restart now* worked on
   2026-12-22 (128 s) and *Restart every night* is on, 04:00. Restarting
   by itself when it hangs came in 1.12.0. Background: on 2026-12-13 the

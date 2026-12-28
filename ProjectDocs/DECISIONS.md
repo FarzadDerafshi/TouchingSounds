@@ -30,6 +30,18 @@ paused, which keeps the page registered.
 **Decision:** a second test tries a fresh start without a reload: a second player, muting for 0.5 s
 or 2 s, and unloading for 2 s. The gentlest one that works goes into the app.
 
+**Result** (2026-12-28): no picture in the car for all 15, while the iPhone's lock screen showed every
+one. The control (A1, picture set before the sound starts) failed too, so the explanation above isn't
+confirmed, and the test can't tell the five ways apart. Next: check in the same car whether the app
+itself still shows a cover after closing and reopening it. If so, the test page differs from the app
+in something that matters (its pictures, for one: 400 px letters instead of 600 px covers).
+
+**Checked** (2026-12-28, 1.15.0): the app itself shows no cover in the car either, from the first
+song on, also after closing and reopening. Spotify does, and the lock screen shows ours. For a normal
+start and next song, today's code sends the same as 1.14.0, which did work, so our code alone doesn't
+explain it. Untested so far: the app in a Safari tab instead of from its icon (YouTube Music worked in
+Safari), and restarting the iPhone.
+
 ## 2026-12-27 — 1.14.3: measure what the car accepts
 
 The car is on **plain Bluetooth**, not CarPlay. What it showed: 1.14.0 title and picture, until a
