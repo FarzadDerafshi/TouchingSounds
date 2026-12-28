@@ -5,7 +5,24 @@ Why things are built the way they are, not what they do (that's
 
 ---
 
-## 2026-12-27 — Android app: a Trusted Web Activity
+## 2026-12-28 — Android: a native app instead of the website in a shell
+
+- **Farzad wants native**, and the shell (below) felt like a website. The price: every screen exists
+  twice, and a change to the app needs a new APK.
+- **Flutter**, Android only for now; the same code could become an iPhone app. The server is unchanged:
+  the app uses the same `/api` as the web app.
+- **Same app ID and signing key**, and a higher version code, so it installs over the shell.
+- **Playing on the device** is Android's own player: straight from the station, and through the server's
+  `/api/listen` only when that fails. The picture goes to the media session as a bitmap, not as a file
+  address, which the lock screen may not open.
+- **`useProxyForRequestHeaders: false`** in `radio.dart` is needed: just_audio's own proxy breaks HLS
+  stations such as Power FM.
+- **Signing in** is Cloudflare's page in a browser view; the app sends its cookie with each request.
+- **Checked in the emulator** against the dev copy: all screens on phone and tablet, adding a speaker,
+  alarm, Power FM with the screen locked, back within 4 s after the connection returned, signing in with a stand-in.
+  **Not checked:** the real sign-in, a real tablet, a car, giving Wi-Fi to a speaker in setup mode.
+
+## 2026-12-27 — Android app: a Trusted Web Activity (replaced 2026-12-28)
 
 - **Chrome's engine with the live site**, not a packed copy: web releases reach the app by themselves,
   and playing with the screen off, media controls and pictures come with Chrome.
@@ -14,6 +31,8 @@ Why things are built the way they are, not what they do (that's
 - **Checked in the emulator** (Android 16, dev copy): full screen when trusted; with or without the
   address bar, Power FM plays on with the screen off, and reconnects after a lost connection.
 - **Not checked:** the Cloudflare login all the way through, a real phone, a car.
+- **Tested** (2026-12-28, Samsung tablet): everything works, but it feels like a web app in a shell,
+  not a native app. Farzad prefers native, so it was replaced (above).
 
 ## 2026-12-27 — 1.14.4: the car takes the picture when the player starts
 
@@ -41,6 +60,12 @@ song on, also after closing and reopening. Spotify does, and the lock screen sho
 start and next song, today's code sends the same as 1.14.0, which did work, so our code alone doesn't
 explain it. Untested so far: the app in a Safari tab instead of from its icon (YouTube Music worked in
 Safari), and restarting the iPhone.
+
+**Found** (2026-12-28, same car and iPhone, 1.15.0): in a **Safari or Chrome tab** the covers do reach
+the car. Now and then one goes missing after a station change or while listening; reloading the page
+brings it back every time. From the Home Screen icon none arrive. So the difference is how iOS runs a
+Home Screen web app, not our code; why isn't known (no matching WebKit report found). Not tried yet:
+an icon that opens Safari (iOS 26: *Add to Home Screen* with *Open as Web App* off).
 
 ## 2026-12-27 — 1.14.3: measure what the car accepts
 

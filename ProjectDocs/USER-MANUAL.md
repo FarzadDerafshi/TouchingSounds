@@ -178,13 +178,15 @@ back to playing.
 
 Installing needs the **https** address (touchingsounds.example.com).
 
-- **Android (Chrome):** menu ⋮ → *Install app* (or *Add to Home screen*).
+- **Android:** install the native app's APK (see `mobile/README.md`). Sign in once with your email
+  address and the code you get. *This tablet* or *This phone* plays the radio on the device itself. Or use the
+  web app in Chrome: menu ⋮ → *Install app* (or *Add to Home screen*).
 - **iPhone/iPad (Safari):** Share → *Add to Home Screen*.
 - **Windows/Mac (Chrome or Edge):** the install icon at the right of the address bar, or
   menu → *Install TouchingSounds*.
 
-The app then opens in its own window with its own icon. It updates itself whenever a new
-version is released.
+The web app then opens in its own window with its own icon, and updates itself whenever a new
+version is released. The native Android app is updated by installing a new APK over it.
 
 ## Version
 

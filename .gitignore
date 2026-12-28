@@ -17,7 +17,7 @@ data/
 deploy_log_*.txt
 DataBackup/
 
-# Android app (android/): the server's address, signing files and builds stay out of git
+# Android app (mobile/, before that android/): the server's address, signing files and builds stay out of git
 android/twa.properties
 android/local.properties
 android/.gradle/

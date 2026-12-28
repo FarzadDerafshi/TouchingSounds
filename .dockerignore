@@ -9,4 +9,4 @@ deploy_log_*.txt
 **/__pycache__/
 
 # Not part of the server
-android/
+mobile/

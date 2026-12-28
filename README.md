@@ -12,6 +12,7 @@ that stands in for the parts of the Bose cloud the speaker needs, plus a web app
   included), favorites, recent stations
 - put stations on the six preset buttons, which then work on the speaker itself again
 - song titles and covers, sleep timer, alarms
+- a native Android app, see [mobile/README.md](mobile/README.md)
 - several speakers in one app, with an "Add a speaker" wizard
 
 Bluetooth, AUX and (where it still works) Spotify are not affected.

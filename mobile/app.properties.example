@@ -1,0 +1,4 @@
+# Copy to app.properties (git-ignored) and fill in the address of your own server.
+server=https://touchingsounds.example.com
+# The app's ID, usually your address backwards. It can't change later without a reinstall.
+appId=com.example.touchingsounds
