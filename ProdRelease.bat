@@ -75,7 +75,16 @@ set "LOGFILE=%PRODRELEASE_LOGFILE%"
 echo --- New version of ProdRelease.bat started --- >> "%LOGFILE%"
 goto :log_ready
 :new_log
-set "LOGFILE=%ROOT%deploy_log_%TS%.txt"
+:: Logs go to logs\. Older ones still in the root are moved there, but only
+:: here: in a relaunched run the log in use may be the one in the root. Never
+:: overwrites a log, and a failed move or mkdir doesn't stop the release.
+if not exist "%ROOT%logs\" mkdir "%ROOT%logs" >nul 2>&1
+set "LOGDIR=%ROOT%logs\"
+if not exist "%LOGDIR%" set "LOGDIR=%ROOT%"
+if /i not "%LOGDIR%"=="%ROOT%" for %%F in ("%ROOT%deploy_log_*.txt") do (
+    if not exist "%LOGDIR%%%~nxF" move "%%~fF" "%LOGDIR%" >nul 2>&1
+)
+set "LOGFILE=%LOGDIR%deploy_log_%TS%.txt"
 echo Log file: %LOGFILE% > "%LOGFILE%"
 :log_ready
 echo Log file: %LOGFILE%

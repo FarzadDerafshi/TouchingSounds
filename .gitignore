@@ -13,6 +13,7 @@ Thumbs.db
 data/
 
 # ProdRelease.bat output on the server
+/logs/
 deploy_log_*.txt
 DataBackup/
 

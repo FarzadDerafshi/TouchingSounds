@@ -11,7 +11,7 @@
 | Persistent data | `data\` in the app folder (bind mount, gitignored) |
 | Release | Telegram `/release` (runs `ProdRelease.bat`), or double-click it in that folder |
 | Backups | Nightly, `data\` only, encrypted (since 2026-10-20); plus a copy before each release |
-| Logs | `docker compose logs -f touchingsounds`; release logs in `deploy_log_*.txt` |
+| Logs | `docker compose logs -f touchingsounds`; release logs in `logs\deploy_log_*.txt` |
 
 ## Releasing
 
