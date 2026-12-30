@@ -4,6 +4,20 @@
 
 _Move each item into Next / Later when you take it on._
 
+- **2026-12-30: Notifications and an activity log, like Mira Home's** (Farzad; not now, look at it later).
+  So that what the app does by itself is recorded, can be checked afterwards, and reaches the user.
+  - **Log:** a history in the app of what happened, when and on which speaker. First case: *Restart
+    when it hangs* fixing a speaker. Today only the last restart per speaker is kept, so older
+    ones are lost.
+  - **Notifications:** a bell with an unread count, and per kind a switch for phone and for email.
+  - **Kinds to propose** (Farzad picks before building): speaker restarted by itself, restart failed,
+    speaker offline and back, nightly restart missed or skipped, alarm didn't play, arrival or
+    departure didn't work, new version.
+  - **How:** Mira AI Department `ProjectDocs/NOTIFICATIONS-AND-UPDATES-STANDARD.md`, part B with "B+",
+    the bell and history. To solve first: the app has no user accounts and no mail sending, the
+    native Android app would need Firebase, and an iPhone only gets notifications in the Home Screen
+    web app, while the car pictures need the icon that opens Safari.
+
 - **2026-12-27: "The Weekly Charts", a fun weekly listening report** (Farzad likes the idea; not urgent).
   **What Farzad means by fun:** a small newspaper about the reader's own week. Dry, warm, a bit cheeky;
   numbers turned into characters and awards; one wink per section, after the fact; lines that vary
@@ -23,7 +37,8 @@ _Move each item into Next / Later when you take it on._
 ## Next
 
 - **Watch *Restart when it hangs*** (1.12.0). On for the home SoundTouch 20 since 2026-12-27, off
-  for OfficeSounds (Farzad's choice). No automatic restart yet; see whether it catches the next hang.
+  for OfficeSounds (Farzad's choice). First real hangs on 2026-12-28: it restarted the home speaker twice, both
+  times fine. Keep watching how often it's needed.
 - **Watch the next arrivals and alarms** on 1.11.2 or later (the 2026-12-24 failed arrival).
 - **Watch the first real arrivals and departures** (1.11), home and office. On 2026-12-23
   arriving home and leaving the office both worked. Live and set up on
