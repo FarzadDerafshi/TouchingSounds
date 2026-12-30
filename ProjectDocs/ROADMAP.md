@@ -56,8 +56,9 @@ _Move each item into Next / Later when you take it on._
   with "Excellent" 5 GHz signal. *Restart now* failed twice, worked the third time, and then
   31 of 31 tries were fine on the same Wi-Fi, so probably the speaker, not the Wi-Fi. If it
   comes back soon after a restart, try 2.4 GHz.
-- **Android app:** native since 2026-12-28 (`mobile/`). Test it on the Samsung tablet. If it's good,
-  the site link file and its Cloudflare exception are no longer needed.
+- **Android app:** native since 2026-12-28 (`mobile/`). Farzad's first test on 2026-12-30 was good; he
+  keeps using it and reports back. After that, the site link file and its Cloudflare exception
+  can go. Not tried yet: giving Wi-Fi to a speaker in setup mode from the app.
 - **Car pictures:** *Car picture test 2* gave no picture for all 15, the control included (DECISIONS.md,
   1.14.4). They do arrive from a Safari or Chrome tab, not from the Home Screen icon. Next: test
   an icon that opens Safari (*Open as Web App* off). In the end remove the test (`static/cartest`, its footer link, `/api/cartest`).

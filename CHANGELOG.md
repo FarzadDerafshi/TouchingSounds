@@ -6,7 +6,8 @@ All notable changes to TouchingSounds are documented here.
 
 ## Android app 1.15.0 — 2026-12-28  **Native**
 
-Not released through the server: installed as an APK, over the previous app.
+Not released through the server: installed as an APK, over the previous app. First test by Farzad
+on 2026-12-30: good.
 
 ### Added
 - **Native Android app** (`mobile/`, Flutter) with everything the web app does, in place of the website
